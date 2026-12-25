@@ -1,0 +1,1658 @@
+{
+  "attribution": "Crossref REST API",
+  "lastSearch": "2026-12-03",
+  "studies": [
+    {
+      "doi": "10.1038/s41467-026-70630-w",
+      "title": "Water as a gas separation membrane",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2026,
+      "citation": "Lopez et al. (2026)",
+      "terms": [
+        "gas separation",
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1038/s41467-024-47927-9",
+      "title": "Neural network kinetics for exploring diffusion multiplicity and chemical ordering in compositionally complex materials",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2024,
+      "citation": "Xing et al. (2024)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1038/s41560-020-00771-9",
+      "title": "Life-cycle assessment of an industrial direct air capture process based on temperature–vacuum swing adsorption",
+      "journal": "Nature Energy",
+      "group": "Nature Portfolio",
+      "year": 2021,
+      "citation": "Deutz et al. (2021)",
+      "terms": [
+        "life cycle assessment",
+        "carbon capture"
+      ],
+      "evidence": "title",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1038/s41560-024-01676-7",
+      "title": "Techno-economic assessment of thin lithium metal anodes for solid-state batteries",
+      "journal": "Nature Energy",
+      "group": "Nature Portfolio",
+      "year": 2024,
+      "citation": "Burton et al. (2024)",
+      "terms": [
+        "techno-economic analysis"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1038/s44286-024-00108-3",
+      "title": "Assessment of transport phenomena in catalyst effectiveness for chemical polyolefin recycling",
+      "journal": "Nature Chemical Engineering",
+      "group": "Nature Portfolio",
+      "year": 2024,
+      "citation": "Jaydev et al. (2024)",
+      "terms": [
+        "computational fluid dynamics",
+        "scale-up"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1038/s41467-023-36823-3",
+      "title": "Prediction of transition state structures of gas-phase chemical reactions via machine learning",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2023,
+      "citation": "Choi (2023)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1038/s41467-019-11903-5",
+      "title": "Cyclic two-step electrolysis for stable electrochemical conversion of carbon dioxide to formate",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2019,
+      "citation": "Lee et al. (2019)",
+      "terms": [
+        "electrolyzer",
+        "electrochemical conversion",
+        "current density"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1038/s41467-020-14860-6",
+      "title": "Understanding solvent effects on adsorption and protonation in porous catalysts",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2020,
+      "citation": "Gould et al. (2020)",
+      "terms": [
+        "mass transport",
+        "adsorption isotherm"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1038/s41467-022-34169-w",
+      "title": "Regulating the scaling relationship for high catalytic kinetics and selectivity of the oxygen reduction reaction",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2022,
+      "citation": "Zhou et al. (2022)",
+      "terms": [
+        "reaction kinetics",
+        "current density"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1038/s41560-025-01925-3",
+      "title": "Production of hydrogen and carbon nanotubes from methane using a multi-pass floating catalyst chemical vapour deposition reactor with process gas recycling",
+      "journal": "Nature Energy",
+      "group": "Nature Portfolio",
+      "year": 2025,
+      "citation": "Peden et al. (2025)",
+      "terms": [
+        "scale-up"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1038/s41467-023-36574-1",
+      "title": "Life cycle net energy assessment of sustainable H2 production and hydrogenation of chemicals in a coupled photoelectrochemical device",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2023,
+      "citation": "Zhang et al. (2023)",
+      "terms": [
+        "energy efficiency",
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1038/s41467-024-50418-6",
+      "title": "Modelling chemical processes in explicit solvents with machine learning potentials",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2024,
+      "citation": "Zhang et al. (2024)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1038/s41467-022-28436-z",
+      "title": "Unraveling the rate-limiting step of two-electron transfer electrochemical reduction of carbon dioxide",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2022,
+      "citation": "Deng et al. (2022)",
+      "terms": [
+        "rate-limiting step",
+        "electrochemical conversion"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1038/s41467-023-41169-x",
+      "title": "Quaternization-spiro design of chlorine-resistant and high-permeance lithium separation membranes",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2023,
+      "citation": "Peng et al. (2023)",
+      "terms": [
+        "molecular dynamics simulation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1038/s41467-026-74771-w",
+      "title": "Balanced electrochemical reaction kinetics and mass transfer for stable zinc negative electrode",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2026,
+      "citation": "Chen et al. (2026)",
+      "terms": [
+        "reaction kinetics",
+        "mass transport"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1038/s41467-019-10749-1",
+      "title": "Thermoresponsive nanoemulsion-based gel synthesized through a low-energy process",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2019,
+      "citation": "Hashemnejad et al. (2019)",
+      "terms": [
+        "scale-up"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1038/s44286-024-00137-y",
+      "title": "Process and techno-economic analyses of ethylene production by electrochemical reduction of aqueous alkaline carbonates",
+      "journal": "Nature Chemical Engineering",
+      "group": "Nature Portfolio",
+      "year": 2024,
+      "citation": "Venkataraman et al. (2024)",
+      "terms": [
+        "techno-economic analysis",
+        "electrochemical conversion"
+      ],
+      "evidence": "title",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1038/s41467-021-21895-w",
+      "title": "Quantitative interpretation explains machine learning models for chemical reaction prediction and uncovers bias",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2021,
+      "citation": "Kovács et al. (2021)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1038/s41467-019-09083-3",
+      "title": "Electrochemical conversion of methane to ethylene in a solid oxide electrolyzer",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2019,
+      "citation": "Zhu et al. (2019)",
+      "terms": [
+        "electrolyzer",
+        "electrochemical conversion",
+        "conversion and selectivity"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1038/s41467-023-38155-8",
+      "title": "Solvent-derived defects suppress adsorption in MOF-74",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2023,
+      "citation": "Fu et al. (2023)",
+      "terms": [
+        "molecular dynamics simulation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1038/s41467-025-62664-3",
+      "title": "A fundamental mass transport model based on molecular insights for pervaporation desalination",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2025,
+      "citation": "Li et al. (2025)",
+      "terms": [
+        "mass transport",
+        "solvent recovery"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1038/s44286-024-00086-6",
+      "title": "The pathway to process scale-up",
+      "journal": "Nature Chemical Engineering",
+      "group": "Nature Portfolio",
+      "year": 2024,
+      "citation": "Nature Chemical Engineering (2024)",
+      "terms": [
+        "scale-up"
+      ],
+      "evidence": "title",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1038/s41560-026-02079-6",
+      "title": "Marine fuel choices and related life-cycle environmental impacts under global shipping policies",
+      "journal": "Nature Energy",
+      "group": "Nature Portfolio",
+      "year": 2026,
+      "citation": "Kanchiralla et al. (2026)",
+      "terms": [
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1038/s41467-023-44525-z",
+      "title": "Active machine learning model for the dynamic simulation and growth mechanisms of carbon on metal surface",
+      "journal": "Nature Communications",
+      "group": "Nature Portfolio",
+      "year": 2024,
+      "citation": "Zhang et al. (2024)",
+      "terms": [
+        "data-driven model",
+        "molecular dynamics simulation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1039/c7ee02820b",
+      "title": "Continuous assembly of a polymer on a metal–organic framework (CAP on MOF): a 30 nm thick polymeric gas separation membrane",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2018,
+      "citation": "Xie et al. (2018)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1039/d0ee00673d",
+      "title": "Towards a generic understanding of oxygen evolution reaction kinetics in polymer electrolyte water electrolysis",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2020,
+      "citation": "Schuler et al. (2020)",
+      "terms": [
+        "reaction kinetics",
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1039/d3ee02970k",
+      "title": "Environmental process optimisation of an adsorption-based direct air carbon capture and storage system",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2024,
+      "citation": "Postweiler et al. (2024)",
+      "terms": [
+        "process optimization",
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1039/d3ee01697h",
+      "title": "Comparative techno-economic analysis of different PV-assisted direct solar hydrogen generation systems",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2023,
+      "citation": "Sharma et al. (2023)",
+      "terms": [
+        "techno-economic analysis",
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1039/c7ee01360d",
+      "title": "Evaluating particle-suspension reactor designs for Z-scheme solar water splitting via transport and kinetic modeling",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2018,
+      "citation": "Bala Chandran et al. (2018)",
+      "terms": [
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1039/d6ee06674g",
+      "title": "Machine learning and symbolic regression enabled process–performance prediction and inverse design for TOPCon solar cells",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2026,
+      "citation": "Zhang et al. (2026)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1039/d3ee00232b",
+      "title": "Pathway toward cost-effective green hydrogen production by solid oxide electrolyzer",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2023,
+      "citation": "Liu et al. (2023)",
+      "terms": [
+        "electrolyzer",
+        "hydrogen production",
+        "process integration",
+        "levelized cost"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1039/d5ee03213j",
+      "title": "Enhancing low-temperature durability and sodium-ion transport of anode-free sodium metal batteries through utilization of a solvent adsorption separator",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2025,
+      "citation": "Hu et al. (2025)",
+      "terms": [
+        "durability testing"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1039/d2ee00273f",
+      "title": "Overall design of novel 3D-ordered MEA with drastically enhanced mass transport for alkaline electrolyzers",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2022,
+      "citation": "Wan et al. (2022)",
+      "terms": [
+        "mass transport",
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1039/d6ee03173k",
+      "title": "Process-based lifecycle climate, energy, water and material constraints of solid adsorbent production for gigaton-scale direct air capture",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2026,
+      "citation": "Keroglou et al. (2026)",
+      "terms": [
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1039/d1ee01288f",
+      "title": "Life-cycle greenhouse gas emissions and net energy assessment of large-scale hydrogen production via electrolysis and solar PV",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2021,
+      "citation": "Palmer et al. (2021)",
+      "terms": [
+        "electrolyzer",
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1039/c8ee01576g",
+      "title": "How transport layer properties affect perovskite solar cell performance: insights from a coupled charge transport/ion migration model",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2019,
+      "citation": "Courtier et al. (2019)",
+      "terms": [
+        "coupled transport"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1039/d1ee01170g",
+      "title": "Machine learning analysis and prediction models of alkaline anion exchange membranes for fuel cells",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2021,
+      "citation": "Zou et al. (2021)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1039/d0ee02589e",
+      "title": "High carbonate ion conductance of a robust PiperION membrane allows industrial current density and conversion in a zero-gap carbon dioxide electrolyzer cell",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2020,
+      "citation": "Endrődi et al. (2020)",
+      "terms": [
+        "current density",
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1039/c9ee01238a",
+      "title": "High-permeance polymer-functionalized single-layer graphene membranes that surpass the postcombustion carbon capture target",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2019,
+      "citation": "He et al. (2019)",
+      "terms": [
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1039/d5ee03044g",
+      "title": "Decoupling electrode kinetics to elucidate reaction mechanisms in alkaline water electrolysis",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2025,
+      "citation": "Noh et al. (2025)",
+      "terms": [
+        "electrolyzer",
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1039/d6ee07019a",
+      "title": "Closing the Chloride Balance Constrains Direct Seawater Electrolysis from Cell to Process Level",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2026,
+      "citation": "Janotta et al. (2026)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1039/c9ee00914k",
+      "title": "Consequential life cycle assessment of carbon capture and utilization technologies within the chemical industry",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2019,
+      "citation": "Thonemann et al. (2019)",
+      "terms": [
+        "life cycle assessment",
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1039/d0ee02219e",
+      "title": "Quantification of water transport in a CO 2 electrolyzer",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2020,
+      "citation": "Wheeler et al. (2020)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1039/d0ee02543g",
+      "title": "Cost, performance prediction and optimization of a vanadium flow battery by machine-learning",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2020,
+      "citation": "Li et al. (2020)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1039/c8ee02865f",
+      "title": "Protonic ceramic electrochemical cells for hydrogen production and electricity generation: exceptional reversibility, stability, and demonstrated faradaic efficiency",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2019,
+      "citation": "Choi et al. (2019)",
+      "terms": [
+        "Faradaic efficiency",
+        "hydrogen production",
+        "durability testing"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1039/d6ee03573f",
+      "title": "Janus structured Ru–RE/REO x clusters enabling cascade electron transfer for durable anion exchange membrane water electrolyzers",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2026,
+      "citation": "Li et al. (2026)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1039/d4ee01760a",
+      "title": "Importance of the catalyst–water Coulomb interaction for oxygen reduction reaction kinetics",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2024,
+      "citation": "Liu et al. (2024)",
+      "terms": [
+        "reaction kinetics"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1039/d1ee03523a",
+      "title": "Direct air capture: process technology, techno-economic and socio-political challenges",
+      "journal": "Energy & Environmental Science",
+      "group": "Energy & Environmental Science",
+      "year": 2022,
+      "citation": "Erans et al. (2022)",
+      "terms": [
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1016/j.joule.2024.05.015",
+      "title": "Regulating CO2 adsorption and mass transfer in electrochemical bicarbonate reduction",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2024,
+      "citation": "Li (2024)",
+      "terms": [
+        "mass transport"
+      ],
+      "evidence": "title",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1016/j.joule.2025.101824",
+      "title": "Improving mass transport in membrane electrode assembly",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2025,
+      "citation": "You et al. (2025)",
+      "terms": [
+        "mass transport"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1016/j.joule.2022.03.003",
+      "title": "Machine learning with knowledge constraints for process optimization of open-air perovskite solar cell manufacturing",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2022,
+      "citation": "Liu et al. (2022)",
+      "terms": [
+        "process optimization",
+        "data-driven model"
+      ],
+      "evidence": "title",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1016/j.joule.2024.09.007",
+      "title": "Comparative life cycle analysis of electrolyzer technologies for hydrogen production: Manufacturing and operations",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2024,
+      "citation": "Wei et al. (2024)",
+      "terms": [
+        "life cycle assessment",
+        "electrolyzer",
+        "hydrogen production"
+      ],
+      "evidence": "title",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1016/j.joule.2021.11.006",
+      "title": "Predicting battery end of life from solar off-grid system field data using machine learning",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2021,
+      "citation": "Aitio et al. (2021)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1016/j.joule.2023.08.008",
+      "title": "Tailored water and hydroxide transport at a quasi-two-phase interface of membrane electrode assembly electrolyzer for CO electroreduction",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2023,
+      "citation": "Ren et al. (2023)",
+      "terms": [
+        "electrolyzer",
+        "electrochemical conversion"
+      ],
+      "evidence": "title",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1016/j.joule.2026.102630",
+      "title": "Sequentially adaptive electron transfer in heteroatom-modulated NiFe-MOFs for efficient anion exchange membrane water/seawater electrolysis",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2026,
+      "citation": "Qu et al. (2026)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1016/j.joule.2022.01.007",
+      "title": "Innocent buffers reveal the intrinsic pH- and coverage-dependent kinetics of the hydrogen evolution reaction on noble metals",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2022,
+      "citation": "Jung et al. (2022)",
+      "terms": [
+        "hydrogen production"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1016/j.joule.2023.03.013",
+      "title": "Reactive CO2 capture: A path forward for process integration in carbon management",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2023,
+      "citation": "Freyman et al. (2023)",
+      "terms": [
+        "process integration",
+        "carbon capture"
+      ],
+      "evidence": "title",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1016/j.joule.2026.102384",
+      "title": "Techno-economic analysis and life cycle assessment for the catalytic hydrogenolysis and hydrocracking of polyethylene",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2026,
+      "citation": "Yadav et al. (2026)",
+      "terms": [
+        "techno-economic analysis",
+        "life cycle assessment"
+      ],
+      "evidence": "title",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1016/j.joule.2024.07.002",
+      "title": "Temperature excavation to boost machine learning battery thermochemical predictions",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2024,
+      "citation": "Wang et al. (2024)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1016/j.joule.2022.12.017",
+      "title": "Direct seawater splitting to hydrogen by a membrane electrolyzer",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2023,
+      "citation": "Zheng et al. (2023)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1016/j.joule.2024.01.002",
+      "title": "Mass-efficient catalyst layer of hierarchical sub-nanosheets on nanowire for practical proton exchange membrane electrolyzer",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2024,
+      "citation": "Tao et al. (2024)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1016/j.joule.2025.102239",
+      "title": "“Active material-free” design to overcome mass-transport limitations for high-energy-density all-solid-state Li-S batteries",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2026,
+      "citation": "Gu et al. (2026)",
+      "terms": [
+        "mass transport"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1016/j.joule.2020.09.006",
+      "title": "Process Intensification through Directly Coupled Autothermal Operation of Chemical Reactors",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2020,
+      "citation": "Brown (2020)",
+      "terms": [
+        "process intensification"
+      ],
+      "evidence": "title",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1016/j.joule.2021.06.018",
+      "title": "Techno-economic analysis of long-duration energy storage and flexible power generation technologies to support high-variable renewable energy grids",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2021,
+      "citation": "Hunter et al. (2021)",
+      "terms": [
+        "techno-economic analysis"
+      ],
+      "evidence": "title",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1016/j.joule.2026.102438",
+      "title": "Selective electrochemical semihydrogenation of acetylene to ethylene over Cu-Ag catalyst in an alkaline membrane electrode assembly electrolyzer",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2026,
+      "citation": "Wei et al. (2026)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1016/j.joule.2025.102003",
+      "title": "Green separation of driving electrodes for water electrolysis",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2025,
+      "citation": "Li et al. (2025)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1016/j.joule.2022.01.003",
+      "title": "Decoupling mass transport and electron transfer by a double-cathode structure of a Li-O2 battery with high cyclic stability",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2022,
+      "citation": "Han et al. (2022)",
+      "terms": [
+        "mass transport"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1016/j.joule.2023.03.009",
+      "title": "Technoeconomic analysis of small modular reactors decarbonizing industrial process heat",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2023,
+      "citation": "Vanatta et al. (2023)",
+      "terms": [
+        "techno-economic analysis"
+      ],
+      "evidence": "title",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1016/j.joule.2018.07.020",
+      "title": "Designing for Manufacturing Scalability in Clean Energy Research",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2018,
+      "citation": "Huang et al. (2018)",
+      "terms": [
+        "scale-up"
+      ],
+      "evidence": "title",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1016/j.joule.2019.07.021",
+      "title": "Continuous Carbon Dioxide Electroreduction to Concentrated Multi-carbon Products Using a Membrane Electrode Assembly",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2019,
+      "citation": "Gabardo et al. (2019)",
+      "terms": [
+        "electrochemical conversion"
+      ],
+      "evidence": "title",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1016/j.joule.2021.12.001",
+      "title": "Toward solvent-free continuous-flow electrochemically mediated carbon capture with high-concentration liquid quinone chemistry",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2022,
+      "citation": "Diederichsen et al. (2022)",
+      "terms": [
+        "carbon capture"
+      ],
+      "evidence": "title",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1016/j.joule.2025.102307",
+      "title": "Microenvironment engineering within diffusion layer in electrocatalysis",
+      "journal": "Joule",
+      "group": "Joule",
+      "year": 2026,
+      "citation": "Zhang et al. (2026)",
+      "terms": [
+        "electrochemical conversion"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1126/sciadv.abn9545",
+      "title": "Machine learning enables interpretable discovery of innovative polymers for gas separation membranes",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2022,
+      "citation": "Yang et al. (2022)",
+      "terms": [
+        "data-driven model",
+        "gas separation",
+        "molecular dynamics simulation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1126/sciadv.add6978",
+      "title": "Superaerophilic/superaerophobic cooperative electrode for efficient hydrogen evolution reaction via enhanced mass transfer",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2023,
+      "citation": "Zhang et al. (2023)",
+      "terms": [
+        "mass transport",
+        "hydrogen production",
+        "current density"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1126/sciadv.abn2058",
+      "title": "Structure-to-process design framework for developing safer pesticides",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2022,
+      "citation": "Lewer et al. (2022)",
+      "terms": [
+        "model validation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1126/sciadv.aed8075",
+      "title": "Reshaping static aqueous Zn─Br battery chemistry without liquid Br 2 for intrinsic safety and cycle durability",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2026,
+      "citation": "Hao et al. (2026)",
+      "terms": [
+        "durability testing"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1126/sciadv.adj6315",
+      "title": "Time-resolved chemical monitoring of whole plant roots with printed electrochemical sensors and machine learning",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2024,
+      "citation": "Coatsworth et al. (2024)",
+      "terms": [
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1126/sciadv.adp5697",
+      "title": "Bridging activity gaps between batch and flow reactor configurations in the electroreduction of carbon dioxide",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2024,
+      "citation": "Sun et al. (2024)",
+      "terms": [
+        "electrochemical conversion",
+        "mass transport",
+        "current density"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1126/sciadv.aaz4301",
+      "title": "Designing exceptional gas-separation polymer membranes using machine learning",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2020,
+      "citation": "Barnett et al. (2020)",
+      "terms": [
+        "data-driven model",
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1126/sciadv.abi9865",
+      "title": "Programmed mechano-chemical coupling in reaction-diffusion active matter",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2021,
+      "citation": "Senoussi et al. (2021)",
+      "terms": [
+        "coupled transport"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1126/science.aar6833",
+      "title": "Design and control of gas diffusion process in a nanoporous soft crystal",
+      "journal": "Science",
+      "group": "Science family",
+      "year": 2019,
+      "citation": "Gu et al. (2019)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1126/sciadv.ady6378",
+      "title": "High-quality hydrogen peroxide production through electrochemical reduction of anthraquinone in ambient environment",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2026,
+      "citation": "Guo et al. (2026)",
+      "terms": [
+        "electrochemical conversion",
+        "current density",
+        "durability testing"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1126/science.abl7163",
+      "title": "Hydrocarbon ladder polymers with ultrahigh permselectivity for membrane gas separations",
+      "journal": "Science",
+      "group": "Science family",
+      "year": 2022,
+      "citation": "Lai et al. (2022)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1126/sciadv.adf8488",
+      "title": "Water transport in reverse osmosis membranes is governed by pore flow, not a solution-diffusion mechanism",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2023,
+      "citation": "Wang et al. (2023)",
+      "terms": [
+        "concentration gradient",
+        "molecular dynamics simulation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1126/sciadv.aaz3944",
+      "title": "Superaerophobic hydrogels for enhanced electrochemical and photoelectrochemical hydrogen production",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2020,
+      "citation": "Jeon et al. (2020)",
+      "terms": [
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1126/sciadv.adz7972",
+      "title": "Precise modulation of MOF pore structures via functional group dimensions and spatial configuration for membrane separation",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2026,
+      "citation": "Sun et al. (2026)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1126/sciadv.adr6465",
+      "title": "Cation effects on CO 2 reduction catalyzed by single-crystal and polycrystalline gold under well-defined mass transport conditions",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2025,
+      "citation": "Cui et al. (2025)",
+      "terms": [
+        "mass transport"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1126/sciadv.abl8160",
+      "title": "Tailoring sub-3.3 Å ultramicropores in advanced carbon molecular sieve membranes for blue hydrogen production",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2022,
+      "citation": "Hu et al. (2022)",
+      "terms": [
+        "hydrogen production",
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1126/science.adi1545",
+      "title": "Solid-solvent processing of ultrathin, highly loaded mixed-matrix membrane for gas separation",
+      "journal": "Science",
+      "group": "Science family",
+      "year": 2023,
+      "citation": "Chen et al. (2023)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1126/science.362.6421.1373-c",
+      "title": "Lymph node mass transport",
+      "journal": "Science",
+      "group": "Science family",
+      "year": 2018,
+      "citation": "Scanlon (2018)",
+      "terms": [
+        "mass transport"
+      ],
+      "evidence": "title",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1126/sciadv.aay3111",
+      "title": "Strategies in catalysts and electrolyzer design for electrochemical CO 2 reduction toward C 2+ products",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2020,
+      "citation": "Fan et al. (2020)",
+      "terms": [
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1126/sciadv.aef5699",
+      "title": "Microenvironment-engineered electrified membrane for reactive separation of ammonia from wastewater",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2026,
+      "citation": "Gao et al. (2026)",
+      "terms": [
+        "techno-economic analysis",
+        "life cycle assessment"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1126/science.aeb7886",
+      "title": "Making hydrogen production durable",
+      "journal": "Science",
+      "group": "Science family",
+      "year": 2025,
+      "citation": "Kim (2025)",
+      "terms": [
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1126/sciadv.aaw5459",
+      "title": "Ultraselective glassy polymer membranes with unprecedented performance for energy-efficient sour gas separation",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2019,
+      "citation": "Yi et al. (2019)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1126/sciadv.aat5312",
+      "title": "Electrochemical oxidative oxysulfenylation and aminosulfenylation of alkenes with hydrogen evolution",
+      "journal": "Science Advances",
+      "group": "Science family",
+      "year": 2018,
+      "citation": "Yuan et al. (2018)",
+      "terms": [
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1126/science.ade1411",
+      "title": "Truly combining the advantages of polymeric and zeolite membranes for gas separations",
+      "journal": "Science",
+      "group": "Science family",
+      "year": 2022,
+      "citation": "Tan et al. (2022)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1002/aic.70157",
+      "title": "Efficient separation mechanism of multi‐metal ions under micro‐interface and fluid coupled mass transfer enhancement",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2025,
+      "citation": "Suo et al. (2025)",
+      "terms": [
+        "mass transport",
+        "coupled transport",
+        "process optimization",
+        "model validation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1002/aic.70771",
+      "title": "A multiscale modeling framework for high‐density polyethylene pyrolysis coupling reaction kinetics, intraparticle transport, and coarse‐grained discrete element method–computational fluid dynamics",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2026,
+      "citation": "Wang et al. (2026)",
+      "terms": [
+        "reaction kinetics",
+        "computational fluid dynamics",
+        "residence time",
+        "model validation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1002/aic.17612",
+      "title": "Hydrogen production via chemical looping dry reforming of methane: Process modeling and systems analysis",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2022,
+      "citation": "Mantripragada et al. (2022)",
+      "terms": [
+        "hydrogen production",
+        "process intensification",
+        "process integration",
+        "energy efficiency",
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1002/aic.17956",
+      "title": "Targeting climate‐neutral hydrogen production: Integrating brown and blue pathways with green hydrogen infrastructure via a novel superstructure and simulation‐based life cycle optimization",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2022,
+      "citation": "Lal et al. (2022)",
+      "terms": [
+        "hydrogen production",
+        "process simulation",
+        "process optimization",
+        "life cycle assessment",
+        "levelized cost",
+        "carbon capture",
+        "electrolyzer"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1002/aic.17812",
+      "title": "Model predictive control of a second‐order hyperbolic transport‐reaction process",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2022,
+      "citation": "Cassol et al. (2022)",
+      "terms": [
+        "model predictive control",
+        "governing equations",
+        "boundary conditions"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1002/aic.18634",
+      "title": "Noise aware parameter estimation in bioprocesses: Using neural network surrogate models with nonuniform data sampling",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2024,
+      "citation": "Weir et al. (2024)",
+      "terms": [
+        "surrogate model",
+        "parameter estimation",
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1002/aic.70563",
+      "title": "Bromide‐mediated membrane‐free CO 2 electrolyzer design for economically efficient carbon monoxide production",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2026,
+      "citation": "Tuniyazi et al. (2026)",
+      "terms": [
+        "electrolyzer",
+        "mass transport",
+        "energy efficiency",
+        "Faradaic efficiency",
+        "durability testing"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1002/aic.70125",
+      "title": "Accurate ion/solvent separation via pore‐size‐customized MOF membrane for hydrogen evolution‐free aqueous zinc batteries",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2025,
+      "citation": "Liu et al. (2025)",
+      "terms": [
+        "solvent recovery",
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1002/aic.17605",
+      "title": "Gastight rotating cylinder electrode: Toward decoupling mass transport and intrinsic kinetics in electrocatalysis",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2022,
+      "citation": "Jang et al. (2022)",
+      "terms": [
+        "mass transport",
+        "electrochemical conversion",
+        "dimensionless analysis"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1002/aic.16507",
+      "title": "Deterministic global flowsheet optimization: Between equation‐oriented and sequential‐modular methods",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Bongartz et al. (2019)",
+      "terms": [
+        "process optimization",
+        "flowsheet"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1002/aic.16660",
+      "title": "Biomass‐based chemical production using techno‐economic and life cycle analysis",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Athaley et al. (2019)",
+      "terms": [
+        "life cycle assessment",
+        "flowsheet",
+        "process integration"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1002/aic.16825",
+      "title": "A multiple mechanism model for measuring extra‐ and intraparticle mass transport in ion exchange resins",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Nesbitt et al. (2019)",
+      "terms": [
+        "mass transport",
+        "reaction kinetics",
+        "mass transfer coefficient"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1002/aic.17013",
+      "title": "Machine learning‐based distributed model predictive control of nonlinear processes",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2020,
+      "citation": "Chen et al. (2020)",
+      "terms": [
+        "model predictive control",
+        "data-driven model"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1002/aic.16724",
+      "title": "An intrinsic kinetic model for liquid‐phase photocatalytic hydrogen production",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Karimi Estahbanati et al. (2019)",
+      "terms": [
+        "reaction kinetics",
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1002/aic.17114",
+      "title": "Fabrication of zeolitic imidazolate frameworks based mixed matrix membranes and mass transfer properties of C4H6 and N2 in membrane separation",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2021,
+      "citation": "Haq et al. (2021)",
+      "terms": [
+        "mass transport",
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1002/aic.70365",
+      "title": "Reaction kinetics model in liquid and solid phases and its parameterization for room temperature sodium–sulfur battery",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2026,
+      "citation": "Adeoye et al. (2026)",
+      "terms": [
+        "reaction kinetics",
+        "molecular dynamics simulation",
+        "model validation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1002/aic.16794",
+      "title": "Structure optimization of tailored ionic liquids and process simulation for shale gas separation",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Liu et al. (2019)",
+      "terms": [
+        "process simulation",
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    },
+    {
+      "doi": "10.1002/aic.16580",
+      "title": "Optimization‐based identification of CO2 capture and utilization processing paths for life cycle greenhouse gas reduction and economic benefits",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Roh et al. (2019)",
+      "terms": [
+        "carbon capture",
+        "constrained optimization"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Engineering assessment"
+    },
+    {
+      "doi": "10.1002/aic.16743",
+      "title": "Koopman Lyapunov‐based model predictive control of nonlinear chemical process systems",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Narasingam et al. (2019)",
+      "terms": [
+        "model predictive control",
+        "constrained optimization"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1002/aic.18388",
+      "title": "Enhanced parameter estimation with improved particle swarm optimization algorithm for cell culture process modeling",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2024,
+      "citation": "Fu et al. (2024)",
+      "terms": [
+        "parameter estimation",
+        "process optimization",
+        "model validation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Mathematical modelling"
+    },
+    {
+      "doi": "10.1002/aic.17357",
+      "title": "Constrained adaptive sampling for domain reduction in surrogate model generation: Applications to hydrogen production",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2021,
+      "citation": "Straus et al. (2021)",
+      "terms": [
+        "surrogate model",
+        "hydrogen production"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Electrochemical engineering"
+    },
+    {
+      "doi": "10.1002/aic.16599",
+      "title": "Anisotropic membrane materials for gas separations",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2019,
+      "citation": "Restrepo‐Flórez et al. (2019)",
+      "terms": [
+        "gas separation"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Separations"
+    },
+    {
+      "doi": "10.1002/aic.70340",
+      "title": "Hydrodynamics and mass transfer performance in packed microbubble column reactor",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2026,
+      "citation": "Xie et al. (2026)",
+      "terms": [
+        "mass transport",
+        "process intensification",
+        "mass transfer coefficient"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Transport and kinetics"
+    },
+    {
+      "doi": "10.1002/aic.16362",
+      "title": "Integrated Adsorbent Process Optimization for Minimum Cost of Electricity Including Carbon Capture b y a VSA Process",
+      "journal": "AIChE Journal",
+      "group": "AIChE Journal",
+      "year": 2018,
+      "citation": "Khurana et al. (2018)",
+      "terms": [
+        "process optimization",
+        "carbon capture"
+      ],
+      "evidence": "title and available abstract",
+      "topic": "Process design"
+    }
+  ]
+}

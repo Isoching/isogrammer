@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF 划词翻译 · Isogrammer</title>
+  <link rel="icon" href="/assets/icon-32.png">
+  <link rel="stylesheet" href="/pdf.css">
+  <script type="module" src="/pdf.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/assets/icon-80.png" width="32" height="32" alt="">Isogrammer<span>PDF 划词翻译</span></div>
+    <div id="filename"></div>
+    <button class="open" id="choose" type="button" disabled><svg viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>打开 PDF</button>
+    <input type="file" hidden id="file" accept=".pdf,application/pdf">
+  </header>
+  <nav id="tools" hidden aria-label="阅读工具">
+    <div class="group">
+      <button id="prev" aria-label="上一页" title="上一页"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <input id="page" type="text" inputmode="numeric" value="1" aria-label="页码"><span id="count"></span>
+      <button id="next" aria-label="下一页" title="下一页"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <div class="group">
+      <button id="minus" aria-label="缩小" title="缩小">−</button><button id="fit" title="适应页宽" aria-label="适应页宽">100%</button>
+      <button id="plus" aria-label="放大" title="放大">+</button>
+    </div>
+    <div class="group actions">
+      <label><input type="checkbox" id="auto" checked>划词即译</label>
+      <button id="scan" aria-pressed="false" title="框选扫描件或图片中的文字"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 10V8h8v2m-4-2v8m-2 0h4"/></svg>框选翻译</button>
+    </div>
+  </nav>
+  <main id="welcome">
+    <section id="drop">
+      <svg class="illustration" viewBox="0 0 182 122" aria-hidden="true">
+        <g fill="#efeafa" stroke="none"><circle cx="90" cy="62" r="57"/><circle cx="27" cy="48" r="4"/><circle cx="154" cy="92" r="4"/></g>
+        <g stroke="#9983d7" fill="#fff"><rect x="53" y="16" width="74" height="94" rx="8" transform="rotate(-10 90 63)"/>
+        <rect x="58" y="12" width="74" height="94" rx="8"/><path d="M71 29h32M71 40h46M71 82h26M71 92h39"/></g>
+        <rect stroke="none" fill="#ded4fe" x="69" y="49" width="47" height="18" rx="3"/>
+        <path stroke="#5336a3" d="M69 48v20m47-20v20M75 58h35"/>
+        <g transform="translate(106 61)"><rect width="45" height="34" rx="8" fill="#5234a4" stroke="none"/><path stroke="white" d="M8 11h15m-7-4v4m4 0q-2 9-11 12m3-9 9 8m2 4 6-15 6 15m-10-4h8"/></g>
+      </svg>
+      <h1>打开 PDF，划词即译</h1>
+      <p>选中中文或英文即可查看译文。扫描件可以用框选翻译。</p>
+      <button class="primary" id="browse" disabled>正在加载阅读器…</button>
+      <p class="small">或将文件拖到这里</p>
+    </section>
+    <p class="privacy"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6q0 6 8 10 8-4 8-10V6Zm-4 10 3 3 5-6"/></svg>在本机阅读和翻译，原文件保持不变</p>
+  </main>
+  <main id="reader" tabindex="0" hidden aria-label="PDF 正文"><div id="pages"></div></main>
+  <div id="hint" role="status" hidden></div>
+  <aside id="card" hidden aria-label="选区翻译">
+    <div class="row">
+      <strong id="direction"></strong><span id="badge"></span>
+      <button id="dismiss" aria-label="关闭翻译" title="关闭 · Esc">×</button>
+    </div>
+    <p id="source" dir="auto"></p>
+    <p id="result" dir="auto" aria-live="polite"></p>
+    <div class="row">
+      <button class="primary" id="translate" hidden>翻译</button>
+      <button id="copy" hidden>复制译文</button>
+    </div>
+  </aside>
+  <dialog id="password">
+    <form>
+      <h2>此 PDF 需要密码</h2>
+      <label for="pass" id="pass-label">输入文档打开密码</label>
+      <input type="password" autocomplete="off" id="pass" required>
+      <div class="row"><button type="button" id="pass-cancel">取消</button><button class="primary">打开</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

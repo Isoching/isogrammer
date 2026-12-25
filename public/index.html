@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="isogrammer-version" content="__ISOGRAMMER_VERSION__">
+  <meta name="isogrammer-revision" content="__ISOGRAMMER_REVISION__">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-zh="Isogrammer Word 加载项">Isogrammer for Word</title>
+  <link rel="icon" href="/assets/icon-32.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand"><img src="/assets/icon-32.png" width="32" height="32" alt=""><span>Isogrammer</span></div>
+      <div class="header-actions"><span id="host-status" class="connection" data-zh="正在连接">Connecting</span><button id="show-settings" class="icon-button" aria-label="Settings" data-zh-aria-label="设置" title="Settings" data-zh-title="设置">⚙</button></div>
+    </header>
+    <aside id="remote-notice" hidden class="update-banner" role="status">
+      <strong data-zh="已连接 Windows 主机">Connected to Windows</strong>
+      <p class="hint" data-zh="选区和改写上下文由 Windows 处理。开启实时校对或审阅全文会传送正文。请勿处理敏感内容。">Windows processes selections and rewrite context. Live or full-document review sends the document text. Avoid sensitive content.</p>
+    </aside>
+    <aside id="update-banner" class="update-banner" hidden aria-live="polite">
+      <strong id="update-title"></strong>
+      <p class="hint" data-zh="只刷新侧栏。请先保存未完成的侧栏内容。">Only the pane reloads. Save unfinished work in the pane first.</p>
+      <div class="button-row">
+        <button id="apply-update" type="button" class="primary" data-zh="更新侧栏">Update pane</button>
+        <button id="defer-update" type="button" class="secondary" data-zh="稍后">Later</button>
+      </div>
+      <p id="update-message" class="hint" role="status" hidden></p>
+    </aside>
+    <nav class="tabs" role="tablist" aria-label="Writing tools" data-zh-aria-label="写作工具">
+      <button id="tab-review" role="tab" aria-selected="true" aria-controls="panel-review" data-panel="review" data-zh="校对">Review</button>
+      <button id="tab-rewrite" role="tab" aria-selected="false" aria-controls="panel-rewrite" data-panel="rewrite" tabindex="-1" data-zh="改写">Rewrite</button>
+      <button id="tab-compose" role="tab" aria-selected="false" aria-controls="panel-compose" data-panel="compose" tabindex="-1" data-zh="写作">Compose</button>
+      <button id="tab-cite" role="tab" aria-selected="false" aria-controls="panel-cite" data-panel="cite" tabindex="-1" data-zh="引用">Cite</button>
+      <button id="tab-originality" role="tab" aria-selected="false" aria-controls="panel-originality" data-panel="originality" tabindex="-1" data-zh="原创性">Originality</button>
+    </nav>
+    <div class="dialect-bar">
+      <div role="group" aria-label="Rewrite depth" data-zh-aria-label="改写深度" id="rewrite-depth">
+        <button type="button" data-depth="quick" aria-pressed="false" data-zh="快速" title="Edit the selection alone" data-zh-title="仅处理选中文字，优先使用快速模型">Quick</button>
+        <button type="button" data-depth="smart" aria-pressed="true" data-zh="智能" title="Diagnose and rank edits in context" data-zh-title="参考语境，诊断问题并对建议排序">Smart</button>
+        <button type="button" data-depth="deep" aria-pressed="false" data-zh="深度" title="Compare more alternatives with the main model" data-zh-title="使用主模型比较更多候选，耗时较长">Deep</button>
+      </div>
+      <div role="group" aria-label="Writing English dialect" data-zh-aria-label="写作英语拼写" id="quick-dialect"><button type="button" data-dialect="en-GB" aria-label="British English" data-zh-aria-label="英式英语" aria-pressed="false">UK</button><button type="button" data-dialect="en-US" aria-label="American English" data-zh-aria-label="美式英语" aria-pressed="false">US</button></div>
+    </div>
+    <main id="tool-panels" inert aria-busy="true">
+      <details id="preview" class="preview" hidden>
+        <summary data-zh="预览文档">Preview document</summary>
+        <label class="sr-only" for="preview-text" data-zh="预览文档正文">Preview document text</label>
+        <textarea id="preview-text" rows="7">Results
+As shown in Fig. S1, methanol rejection increased under the tested conditions. There was an increase in permeance in the case of methanol. We repeated the measurements in order to compare the samples.
+
+Supplementary Information
+The SI file is very difficult to follow. Table S12 lists the MWCO of each membrane.</textarea>
+      </details>
+      <div id="message" role="status" aria-live="polite" class="banner" hidden></div>
+      <section id="selection-tools" class="selection-tools" aria-labelledby="selection-title" hidden>
+        <div class="selection-heading"><h2 id="selection-title" data-zh="选区工具">Selection tools</h2><button type="button" id="close-selection-tools" class="icon-button" aria-label="Close selection tools" data-zh-aria-label="关闭选区工具">×</button></div>
+        <p id="selected-excerpt" class="selected-excerpt" dir="auto"></p>
+        <div class="selection-actions" aria-label="Edit selected text" data-zh-aria-label="编辑所选文字">
+          <button id="translate-selection" type="button" class="secondary" data-zh="翻译">Translate</button>
+          <button id="toggle-selection-polish" type="button" class="secondary" aria-expanded="false" aria-controls="selection-polish" data-zh="润色">Polish</button>
+          <label class="check-label instant-label"><input type="checkbox" id="instant-translation" checked><span data-zh="划词即译">Auto-translate</span></label>
+        </div>
+        <div id="selection-polish" class="selection-actions selection-polish" role="group" aria-label="Polish style" data-zh-aria-label="润色方向" hidden>
+          <button type="button" class="secondary" data-passage="conversational" data-zh="更口语化">More conversational</button>
+          <button type="button" class="secondary" data-passage="academic" data-zh="更学术">More academic</button>
+          <button type="button" class="secondary" data-passage="shorten" data-zh="更简洁">More concise</button>
+        </div>
+        <p id="selection-progress" class="hint" role="status" hidden></p>
+        <div id="selection-result" class="stack passage-results" aria-live="polite" hidden></div>
+      </section>
+
+      <section id="panel-review" role="tabpanel" aria-labelledby="tab-review" tabindex="0">
+        <div class="hero">
+          <h1 data-zh="校对论文">Review your manuscript</h1>
+          <p data-zh="查看化学与化学工程论文的编辑建议。">Editing suggestions for chemistry and chemical engineering.</p>
+          <div class="metrics" aria-label="Writing statistics" data-zh-aria-label="写作统计">
+            <div><strong id="words">0</strong><span data-zh="单词数">Words</span></div>
+            <div><strong id="sentences">0</strong><span data-zh="句子数">Sentences</span></div>
+            <div><strong id="minutes" data-zh="0 分钟">0 min</strong><span data-zh="阅读时间">Reading time</span></div>
+          </div>
+        </div>
+        <div class="split review-selectors"><div><label for="review-mode" data-zh="编辑模式">Editing mode</label><select id="review-mode"><option value="academic" data-zh="学术润色">Academic polish</option><option value="terminology" data-zh="术语">Terminology</option><option value="rewrite" data-zh="句子改写">Sentence rewrite</option><option value="concise" data-zh="精简文字">Make concise</option><option value="paraphrase" data-zh="换种表达">Paraphrase</option><option value="expand" data-zh="扩写">Expand</option><option value="general" data-zh="通用校对">General proofreading</option></select></div><div><label for="review-section" data-zh="论文部分">Manuscript section</label><select id="review-section"><option value="auto" data-zh="自动识别">Detect automatically</option><option value="abstract" data-zh="摘要">Abstract</option><option value="introduction" data-zh="引言">Introduction</option><option value="methods" data-zh="方法">Methods</option><option value="results" data-zh="结果">Results</option><option value="discussion" data-zh="讨论">Discussion</option><option value="supplementary" data-zh="补充材料">Supplementary information</option><option value="response" data-zh="审稿回复">Reviewer response</option></select></div></div>
+        <div class="toolbar">
+          <label class="sr-only" for="review-scope" data-zh="校对范围">Review scope</label>
+          <select id="review-scope"><option value="document" data-zh="全文">Document</option><option value="selection" data-zh="选区">Selection</option></select>
+          <button id="run-review" class="primary" data-zh="开始校对">Check writing</button>
+        </div>
+        <div class="review-options"><label class="check-label"><input id="live-review" type="checkbox" checked> <span data-zh="实时本地校对">Live local review</span></label><button id="run-ai-review" class="text-button" disabled data-zh="模型校对">Model review</button></div>
+        <label id="inline-label" class="check-label" hidden><input id="inline-annotations" type="checkbox" checked> <span data-zh="在 Word 中用下划线标记建议">Underline suggestions in Word</span></label>
+        <label id="tracked-edits-label" class="check-label" hidden><input id="tracked-edits" type="checkbox"> <span data-zh="将应用的修改保留为 Word 修订">Keep applied edits as Word tracked changes</span></label>
+        <p id="inline-status" class="hint" role="status" hidden></p>
+        <p id="ai-review-status" class="hint"></p>
+        <label id="auto-model-label" class="check-label" hidden><input type="checkbox" id="auto-model" checked> <span data-zh="实时逐句润色">Live sentence polish</span></label>
+        <button id="cancel-model" class="text-button" hidden data-zh="停止润色">Stop polishing</button>
+        <p id="auto-model-status" class="hint" role="status" hidden></p>
+        <progress id="model-review-progress" aria-label="Sentence review progress" data-zh-aria-label="逐句校对进度" hidden></progress>
+        <label id="auto-open-label" class="check-label" hidden><input type="checkbox" id="auto-open"> <span data-zh="打开此文档时自动显示侧栏">Open with this Word document</span></label>
+        <details class="section-card" id="corpus-panel"><summary data-zh="学术表达库">Academic language library</summary><div class="stack form-inner"><p id="corpus-counts" class="hint"></p><div class="split"><div><label for="corpus-kind" data-zh="搜索范围">Search in</label><select id="corpus-kind"><option value="" data-zh="全部条目">All entries</option><option value="term" data-zh="术语">Terminology</option><option value="pattern" data-zh="句式">Sentence patterns</option><option value="paper" data-zh="论文">Papers</option></select></div><div><label for="corpus-journal" data-zh="期刊分组">Journal group</label><select id="corpus-journal"><option value="" data-zh="全部期刊">All journals</option></select></div></div><form id="corpus-search" class="row-form"><label class="sr-only" for="corpus-query" data-zh="搜索学术表达库">Search corpus</label><input id="corpus-query" placeholder="e.g. sensitivity analysis" data-zh-placeholder="例如 sensitivity analysis" maxlength="100"><button type="submit" class="secondary" data-zh="搜索">Search</button></form><div id="corpus-results" class="stack" aria-live="polite"></div><div class="button-row" id="corpus-pages" hidden><button type="button" class="secondary" id="corpus-previous" data-zh="上一页">Previous</button><p class="hint" id="corpus-page"></p><button type="button" class="secondary" id="corpus-next" data-zh="下一页">Next</button></div></div></details>
+        <details class="section-card" id="consistency-panel">
+          <summary data-zh="全文一致性">Manuscript consistency</summary>
+          <button id="run-consistency" class="secondary full" type="button" data-zh="检查缩写、拼写和单位">Check abbreviations, spelling, and units</button>
+          <div id="consistency-results" class="stack" aria-live="polite"></div>
+        </details>
+        <details class="section-card" id="tense-panel">
+          <summary><span data-zh="时态一致性">Tense consistency</span> <span id="tense-count" class="tense-count" role="status" hidden></span></summary>
+          <button id="run-tense" class="secondary full" type="button" data-zh="检查全文时态">Check document tenses</button>
+          <div id="tense-results" class="stack" aria-live="polite"></div>
+        </details>
+        <div id="review-insight" class="insight" hidden></div>
+        <details id="marked-preview" class="section-card" hidden><summary data-zh="带标记的正文预览">Annotated text preview</summary><div id="marked-excerpt" class="marked-excerpt form-inner"></div><div id="marked-suggestion" class="stack" hidden></div></details>
+        <div class="result-header"><h2 id="review-title" data-zh="建议">Suggestions</h2><label class="sr-only" for="review-filter" data-zh="筛选建议">Filter suggestions</label><select id="review-filter"><option value="all" data-zh="全部类别">All categories</option></select></div>
+        <div id="suggestion-navigation" class="review-navigation" hidden><button id="previous-suggestion" class="secondary" type="button" aria-label="Previous suggestion" data-zh-aria-label="上一条建议">←</button><span id="suggestion-position" aria-live="polite"></span><button id="next-suggestion" class="secondary" type="button" aria-label="Next suggestion" data-zh-aria-label="下一条建议">→</button></div>
+        <div id="review-results" class="stack"><p class="empty" data-zh="检查全文或在 Word 中选择一段文字以获取建议。">Check a document or select a passage in Word to get suggestions.</p></div>
+      </section>
+
+      <section id="panel-rewrite" role="tabpanel" aria-labelledby="tab-rewrite" tabindex="0" hidden>
+        <div class="section-header"><h1 data-zh="改写或翻译">Rewrite or translate</h1><p data-zh="在 Word 中选择文字，或将光标放在句子中。">Select text in Word or place the cursor in a sentence.</p></div>
+        <label for="rewrite-direction" data-zh="编辑工具">Editing tool</label>
+        <select id="rewrite-direction" class="full"><option value="rewrite" data-zh="改写">Rewrite</option><option value="paragraph" data-zh="段落重构">Restructure paragraph</option><option value="professional" data-zh="润色 · 专业">Polish · Professional</option><option value="conversational" data-zh="润色 · 口语">Polish · Conversational</option><option value="shorten" data-zh="精简">Shorten</option><option value="expand" data-zh="扩写">Expand</option><option value="zh-en" data-zh="翻译 · 中译英">Translate · Chinese to English</option><option value="en-zh" data-zh="翻译 · 英译中">Translate · English to Chinese</option><optgroup label="More rewrite styles" data-zh-label="更多改写风格"><option value="clarity" data-zh="表达更清楚">Greater clarity</option><option value="academic" data-zh="学术语气">Academic tone</option><option value="friendly" data-zh="友好语气">Friendly tone</option><option value="confident" data-zh="语气更坚定">More confidence</option><option value="inclusive" data-zh="包容性用语">Inclusive language</option></optgroup></select>
+        <label id="rewrite-count-label"><span data-zh="更多候选数量">Additional alternatives</span><select id="rewrite-count" class="full"><option>3</option><option selected>4</option><option>5</option></select></label>
+        <p class="hint" id="rewrite-depth-note"></p>
+        <button id="run-rewrite" class="primary full" data-ai data-zh="获取建议">Get suggestions</button>
+        <p id="rewrite-progress" class="hint" role="status" hidden></p>
+        <div id="rewrite-result" class="stack" hidden></div>
+      </section>
+
+      <section id="panel-compose" role="tabpanel" aria-labelledby="tab-compose" tabindex="0" hidden>
+        <div class="section-header"><h1 data-zh="AI 辅助写作">Compose with AI</h1><p id="usage" data-zh="每月生成额度">Monthly generation allowance</p></div>
+        <label for="compose-action" data-zh="写作工具">Writing tool</label>
+        <select id="compose-action" class="full">
+          <option value="draft" data-zh="起草新内容">Draft new text</option><option value="email" data-zh="写邮件">Write an email</option><option value="continue" data-zh="续写">Continue writing</option><option value="summarize" data-zh="摘要">Summarize</option>
+          <option value="outline" data-zh="拟定大纲">Build an outline</option><option value="brainstorm" data-zh="集思广益">Brainstorm ideas</option><option value="translate" data-zh="中英互译">Chinese ↔ English</option>
+          <option value="critique" data-zh="检查结构与论证">Review structure and argument</option><option value="rubric" data-zh="按评分标准检查">Review against a rubric</option><option value="reader" data-zh="预测读者疑问">Anticipate reader questions</option><option value="evidence" data-zh="找出需要引用的论述">Find claims that need citations</option>
+          <option value="resume" data-zh="起草简历要点">Draft resume bullets</option><option value="chat" data-zh="就文稿提问">Ask about your writing</option>
+        </select>
+        <label id="compose-prompt-label" for="compose-prompt" data-zh="写作要求">Instructions</label><textarea id="compose-prompt" rows="4" maxlength="4000" placeholder="Describe what you want to write, who will read it, and what to include." data-zh-placeholder="说明要写什么、写给谁，以及需要包含哪些内容。"></textarea>
+        <p id="compose-translation-note" class="hint" hidden data-zh="中文自动译成英文，英文自动译成简体中文。">Chinese is translated to English and English to Simplified Chinese.</p>
+        <label for="compose-scope" data-zh="文档上下文">Document context</label><select id="compose-scope" class="full"><option value="none" data-zh="不使用文档文字">No document text</option><option value="selection" data-zh="所选文字">Selected text</option><option value="document" data-zh="整篇文档">Whole document</option></select>
+        <button id="run-compose" class="primary full" data-ai data-zh="生成">Generate</button>
+        <p class="hint" data-ai-note></p>
+        <button id="reset-chat" class="text-button" type="button" hidden data-zh="清空对话">Clear conversation</button>
+        <div id="compose-result" class="stack" hidden></div>
+        <details class="section-card" id="snippets"><summary data-zh="已保存的片段">Saved snippets</summary>
+          <form id="snippet-form" class="stack form-inner">
+            <div id="snippet-library" class="stack" hidden><label for="snippet-select" data-zh="选择片段">Choose a snippet</label><select id="snippet-select"></select><div class="button-row"><button id="insert-snippet" type="button" class="primary" data-zh="插入片段">Insert snippet</button><button id="delete-snippet" type="button" class="secondary" data-zh="移除">Remove</button><button id="new-snippet" type="button" class="text-button" data-zh="新建片段">New snippet</button></div></div>
+            <label for="snippet-name" data-zh="名称">Name</label><input id="snippet-name" maxlength="80" required>
+            <label for="snippet-text" data-zh="可复用文字">Reusable text</label><textarea id="snippet-text" rows="3" maxlength="3000" required></textarea>
+            <button type="submit" class="secondary" data-zh="保存片段">Save snippet</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="panel-cite" role="tabpanel" aria-labelledby="tab-cite" tabindex="0" hidden>
+        <div class="section-header"><h1 data-zh="引用来源">Cite a source</h1><p data-zh="查找 DOI，或将来源添加到参考文献列表。">Look up a DOI or add a source to your reference list.</p></div>
+        <form id="citation-lookup" class="row-form"><label class="sr-only" for="citation-query" data-zh="DOI 或出版物标题">DOI or publication title</label><input id="citation-query" maxlength="500" placeholder="DOI or publication title" data-zh-placeholder="DOI 或出版物标题" required><button class="primary" type="submit" data-zh="查找">Find</button></form>
+        <button id="research-citations" class="secondary full" type="button" data-zh="查找与选区相关的论文">Find papers for selected text</button>
+        <div id="citation-matches" class="stack"></div>
+        <details id="submission-panel" class="section-card">
+          <summary data-zh="投稿预检">Submission check</summary>
+          <p class="hint" data-zh="核对当前文档中的引文、参考文献和图表编号。">Check citations, references, and figure or table labels in this document.</p>
+          <button id="run-submission" class="secondary full" type="button" data-zh="开始预检">Run submission check</button>
+          <div id="submission-results" class="stack" aria-live="polite"></div>
+        </details>
+        <details id="manual-citation" class="section-card">
+          <summary data-zh="手动添加来源">Add source manually</summary>
+          <form id="citation-manual-form" class="stack form-inner">
+            <label><span data-zh="来源类型">Source type</span><select name="type" class="full"><option value="webpage" data-zh="网页">Web page</option><option value="article-journal" data-zh="期刊论文">Journal article</option><option value="book" data-zh="书籍">Book</option><option value="chapter" data-zh="图书章节">Book chapter</option><option value="report" data-zh="报告">Report</option><option value="thesis" data-zh="学位论文">Thesis</option><option value="paper-conference" data-zh="会议论文">Conference paper</option><option value="article-newspaper" data-zh="新闻报道">News article</option><option value="dataset" data-zh="数据集">Dataset</option></select></label>
+            <label><span data-zh="标题">Title</span><input name="title" maxlength="500" required></label>
+            <label><span data-zh="作者">Authors</span><textarea name="author" rows="2" maxlength="1000" placeholder="Smith | Jane, or an organization name" data-zh-placeholder="Smith | Jane，或机构名称"></textarea></label>
+            <p class="hint" data-zh="每行输入一位作者。个人作者请按“姓 | 名”的格式输入。">One author per line. For people, enter family name | given names.</p>
+            <div class="split"><label><span data-zh="出版日期">Published</span><input name="issued" placeholder="YYYY-MM-DD" maxlength="10" pattern="[0-9]{4}(-[0-9]{2}){0,2}"></label><label><span data-zh="版本">Edition</span><input name="edition" maxlength="40"></label></div>
+            <label><span data-zh="期刊、图书或网站名称">Journal, book, or site name</span><input name="container-title" maxlength="500"></label>
+            <label><span data-zh="出版机构">Publisher</span><input name="publisher" maxlength="500"></label>
+            <div class="split"><label><span data-zh="卷">Volume</span><input name="volume" maxlength="30"></label><label><span data-zh="期">Issue</span><input name="issue" maxlength="30"></label><label><span data-zh="页码">Pages</span><input name="page" maxlength="40"></label></div>
+            <label>DOI<input name="DOI" maxlength="500"></label><label>URL<input name="URL" type="url" maxlength="1000"></label>
+            <button class="secondary" type="submit" data-zh="保存来源">Save source</button>
+          </form>
+        </details>
+        <div id="citation-library" class="section-card" hidden>
+          <h2 data-zh="参考文献列表">Reference list</h2>
+          <div class="split"><div><label for="citation-style" data-zh="格式">Style</label><select id="citation-style" class="full"><option value="apa" data-zh="APA（第 7 版）">APA (7th)</option><option value="mla" data-zh="MLA（第 9 版）">MLA (9th)</option><option value="chicago" data-zh="芝加哥（作者–日期）">Chicago (author–date)</option><option value="chicago-notes" data-zh="芝加哥（脚注）">Chicago (notes)</option></select></div><div><label for="citation-page" data-zh="引用页码">Page locator</label><input id="citation-page" maxlength="50" placeholder="e.g. 22–24" data-zh-placeholder="例如 22–24"></div></div>
+          <div class="row-form"><label class="sr-only" for="citation-source" data-zh="要引用的来源">Source to cite</label><select id="citation-source"></select><button id="remove-source" class="secondary" data-zh="移除">Remove</button></div>
+          <div id="citation-output" class="stack" aria-live="polite"></div>
+          <div class="button-row"><button id="insert-citation" class="primary" disabled data-zh="插入引文">Insert citation</button><button id="insert-references" class="secondary" disabled data-zh="插入参考文献">Insert list</button></div>
+        </div>
+      </section>
+
+      <section id="panel-originality" role="tabpanel" aria-labelledby="tab-originality" tabindex="0" hidden>
+        <div class="section-header"><h1 data-zh="原创性检查">Check originality</h1><p data-zh="检查与来源的文字重合，并查看 AI 文本检测结果。">Review source overlap and AI detection signals.</p></div>
+        <label for="originality-scope" data-zh="检查范围">Text to check</label><select id="originality-scope" class="full"><option value="document" data-zh="整篇文档">Whole document</option><option value="selection" data-zh="所选文字">Selected text</option></select>
+        <div class="section-card"><h2 data-zh="在线检查">Online checks</h2><p id="cloud-originality-status" class="hint"></p><label id="citation-check-option" class="check-label" hidden><input id="citation-check" type="checkbox"> <span data-zh="在网页查重中交叉核对引文">Cross-check citations in web scan</span></label><div class="button-row"><button id="detect-ai" class="primary" disabled data-zh="检测 AI 文本">Detect AI text</button><button id="scan-web" class="secondary" disabled data-zh="网页查重">Scan the web</button></div></div>
+        <details class="section-card"><summary data-zh="与来源比对">Compare with sources</summary><div class="stack form-inner"><label><span data-zh="来源文字">Source text</span><textarea id="source-text" rows="4" maxlength="100000" placeholder="Paste a source to check for overlapping passages." data-zh-placeholder="粘贴来源文字以检查重合段落。"></textarea></label><label for="source-files" data-zh="也可选择最多 5 个纯文本文件">Or choose up to 5 plain-text files</label><input id="source-files" type="file" accept=".txt,.md,text/plain,text/markdown" multiple><button id="scan-local" class="secondary" data-zh="本地比对">Compare locally</button></div></details>
+        <div id="originality-result" class="stack" aria-live="polite"></div>
+        <details id="history-panel" class="section-card"><summary data-zh="写作活动">Writing activity</summary><div class="stack form-inner"><p class="hint" data-zh="记录通过 Isogrammer 对当前文档所作的修改。">Records changes applied through Isogrammer in this document.</p><div id="activity-summary"></div><button id="export-history" class="secondary" data-zh="导出活动记录">Export activity</button></div></details>
+      </section>
+    </main>
+    <footer><a href="/help.html" target="_blank" rel="noopener" data-zh="设置与帮助">Setup &amp; help</a><a href="/pdf" target="_blank" rel="noopener" data-zh="PDF 划词翻译">PDF reader</a><span id="provider-status" data-zh="本地校对">Local proofreading</span></footer>
+  </div>
+
+  <dialog id="confirm-update" aria-labelledby="confirm-update-title">
+    <h2 id="confirm-update-title" data-zh="现在刷新侧栏？">Reload the pane now?</h2>
+    <p data-zh="Word 正文和已保存的设置会保留。侧栏草稿、预览文字和未应用的建议会清空。">Word text and saved settings will stay. Drafts, preview text and unapplied suggestions in the pane will be cleared.</p>
+    <div class="button-row">
+      <button type="button" id="cancel-update" class="secondary" autofocus data-zh="暂不更新">Cancel</button>
+      <button type="button" id="reload-pane" class="primary" data-zh="确认更新">Update now</button>
+    </div>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" class="stack">
+      <h2 id="settings-title" data-zh="设置">Settings</h2>
+      <div class="update-settings">
+        <span id="current-version"></span>
+        <button type="button" id="check-update" class="secondary" data-zh="检查更新">Check for updates</button>
+        <p class="hint" id="update-status" role="status"></p>
+      </div>
+      <label for="interface-language" data-zh="界面语言">Interface language</label>
+      <select id="interface-language" class="full"><option value="zh-CN" lang="zh-CN">简体中文</option><option value="en" lang="en">English</option></select>
+      <h3 class="settings-subheading" data-zh="写作偏好">Writing preferences</h3>
+      <fieldset class="settings-groups">
+        <legend data-zh="智能与深度改写">Smart and Deep edits</legend>
+        <label class="check-label"><input type="checkbox" name="learnEdits" checked><span data-zh="根据我确认的改写类型调整排序">Learn from the types of edits I choose</span></label>
+        <p class="hint" data-zh="仅在本机保存不同改写类型的选择次数。">Only choice counts are stored on this device.</p>
+        <p id="choice-counts" class="hint" role="status"></p>
+        <button type="button" id="reset-choices" class="secondary" data-zh="清除改写偏好记录">Reset choice counts</button>
+        <label class="check-label" id="cloud-context-label" hidden><input type="checkbox" name="cloudContext"><span data-zh="允许将章节标题和选区前后各最多 500 个字符发送给 OpenAI，帮助理解语境">Allow OpenAI to receive the heading and up to 500 characters on either side of the selection</span></label>
+      </fieldset>
+      <label><span data-zh="英语拼写">English dialect</span><select name="dialect" class="full"><option value="en-US" data-zh="美式英语">US English</option><option value="en-GB" data-zh="英式英语">UK English</option></select></label>
+      <label><span data-zh="偏好语气">Preferred tone</span><select name="tone" class="full"><option value="Natural" data-zh="自然">Natural</option><option value="Professional" data-zh="专业">Professional</option><option value="Academic" data-zh="学术">Academic</option><option value="Friendly" data-zh="友好">Friendly</option><option value="Direct" data-zh="直接">Direct</option><option value="Confident" data-zh="坚定">Confident</option></select></label>
+      <label><span data-zh="读者">Audience</span><input name="audience" maxlength="200" placeholder="e.g. thesis supervisor" data-zh-placeholder="例如 论文导师"></label>
+      <label><span data-zh="风格指南">Style guidelines</span><textarea name="style" rows="3" maxlength="2000" placeholder="e.g. prefer active voice and define acronyms" data-zh-placeholder="例如 优先用主动语态，并解释缩写"></textarea></label>
+      <label><span data-zh="个人词典">Personal dictionary</span><textarea name="dictionary" rows="3" maxlength="10000" placeholder="Separate terms with commas or line breaks" data-zh-placeholder="用逗号或换行分隔词语"></textarea></label>
+      <label><span data-zh="偏好措辞">Preferred phrasing</span><textarea name="styleRules" rows="3" maxlength="5000" placeholder="in close proximity to => near"></textarea></label>
+      <p class="hint" data-zh="每行输入一个原短语和替换词，用 =&gt; 分隔。">Enter one exact phrase and replacement per line, separated by =&gt;.</p>
+      <fieldset class="settings-groups"><legend data-zh="建议类别">Suggestion groups</legend><label class="check-label"><input name="group" value="mechanics" type="checkbox" checked> <span data-zh="拼写、语法与标点">Spelling, grammar and punctuation</span></label><label class="check-label"><input name="group" value="clarity" type="checkbox" checked> <span data-zh="清晰度与句子结构">Clarity and sentence structure</span></label><label class="check-label"><input name="group" value="voice" type="checkbox" checked> <span data-zh="语气与风格">Tone and style</span></label><label class="check-label"><input name="group" value="terms" type="checkbox" checked> <span data-zh="科学术语">Scientific terminology</span></label><label class="check-label"><input name="excludeQuotes" type="checkbox" checked> <span data-zh="跳过直接引语">Skip direct quotations</span></label></fieldset>
+      <div class="button-row"><button id="cancel-settings" type="button" class="secondary" data-zh="取消">Cancel</button><button type="submit" class="primary" data-zh="保存写作偏好">Save preferences</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

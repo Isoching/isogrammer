@@ -1,0 +1,16 @@
+#pairing{width:min(100%,464px);margin:clamp(24px,8vh,96px) auto 32px;padding:36px}
+#pairing h1{font-size:27px;margin:8px 0 12px}
+#pairing p:not(.kicker){font-size:14px;color:#655e78}
+#pairing form{margin-top:25px}
+#pairing label{color:#494260;font-size:14px;font-weight:600}
+#code{display:block;color:#2b1f49;width:100%;border:1px solid #d3cde1;border-radius:10px;margin:7px 0 12px;padding:14px;font:600 18px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+#code:focus{outline:3px solid #754ada24;border-color:var(--accent)}
+#connect{width:100%;padding:12px}
+#pairing #error{color:#af3046;min-height:24px;margin:7px auto}
+#pairing .fine{border-top:1px solid var(--line);padding-top:16px;font-size:12px!important}
+footer{flex-wrap:wrap}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin-top:20px}
+.more a{padding:16px 22px;border:1px solid var(--line);border-radius:16px;background:white;text-decoration:none}
+.more a:hover{border-color:var(--accent)}
+.more span{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}
+@media(max-width:540px){#pairing{padding:24px}#editor h1{font-size:22px}#state{font-size:12px}#tools a,#exit{padding:6px;font-size:11px}}

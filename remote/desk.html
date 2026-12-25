@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isogrammer · 远程写作助手</title>
+<link rel="icon" href="/assets/icon-32.png">
+<link rel="stylesheet" href="/desk.css"><link rel="stylesheet" href="/remote.css">
+<script type="module" src="/remote.js"></script></head>
+<body>
+<header><div class="brand"><img src="/assets/icon-80.png" width="38" height="38" alt="">Isogrammer</div>
+<nav id="tools" hidden><a href="/pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4"/></svg>PDF 划词翻译</a>
+<button id="exit">断开连接</button></nav></header>
+<main>
+<article id="pairing" class="board">
+  <p class="kicker">ISOGRAMMER &nbsp; / &nbsp; REMOTE</p>
+  <h1>连接 Windows 助手</h1>
+  <p>输入这台 Windows 电脑启动远程助手时显示的配对码。Mac 无需安装模型。</p>
+  <form id="pair"><label for="code">配对码</label>
+    <input id="code" maxlength="18" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required>
+    <button class="primary" id="connect" disabled>连接助手</button>
+  </form>
+  <p id="error" role="alert">正在检查连接…</p>
+  <p class="fine">仅在自己的设备上使用。提交的文字经 Microsoft Dev Tunnels 转发，由 Windows 上的 Ollama 处理。请勿输入敏感内容。</p>
+</article>
+<div id="editor" hidden>
+<div class="intro"><div><p class="kicker">ISOGRAMMER &nbsp; / &nbsp; REMOTE</p><h1>远程写作助手</h1></div><button id="state" title="重新检测连接">检查主机…</button></div>
+<div class="board">
+  <div class="options">
+    <label>场景<select id="scene"><option value="general">日常写作</option><option value="academic">学术论文</option><option value="email">商务邮件</option><option value="teams">工作沟通</option><option value="chat">日常聊天</option><option value="slides">幻灯片</option></select></label>
+    <label>语气<select id="style"><option value="natural">自然</option><option value="concise">简洁</option><option value="polite">礼貌</option></select></label>
+    <label>英文<select id="dialect"><option value="en-US">美式</option><option value="en-GB">英式</option></select></label>
+  </div>
+  <div class="pair">
+    <section><div class="row"><strong>原文</strong><button class="link" id="clear">清空</button></div>
+    <textarea id="input" maxlength="4000" placeholder="输入或粘贴中文、英文，按 ⌘ + 回车翻译。" aria-label="原文"></textarea>
+    <small id="count">0 / 4,000</small></section>
+    <section><div class="row"><strong id="outTitle">译文</strong><button class="link" id="copy" disabled>复制结果</button></div>
+    <div id="output" role="status" aria-live="polite"></div><small id="note">翻译方向自动识别</small></section>
+  </div>
+  <div class="actions"><button data-action="translate" class="primary">中英互译 <span>⌘ ↵</span></button>
+  <button data-action="polish">润色</button><button data-action="check">英文纠错</button><button data-action="suggest">续写</button><button data-action="draft">起草</button></div>
+</div>
+
+<div class="more">
+  <a href="/workspace?preview" target="_blank" rel="noopener"><strong>学术工作区 ↗</strong><span>审阅、深度改写、引用和文献工具</span></a>
+  <a href="/download/mac" download><strong>Mac Word 插件 ↓</strong><span>下载 Mac 连接版，在 Word 里调用 Windows 模型</span></a>
+</div>
+<footer><span>Windows 主机 · <span id="version"></span></span><span>通过微软私有隧道转发 · 请勿输入敏感内容</span></footer>
+</div>
+</main></body></html>

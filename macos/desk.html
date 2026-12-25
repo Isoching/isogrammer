@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isogrammer · 写作助手</title><link rel="icon" href="/assets/icon-32.png">
+<link rel="stylesheet" href="/desk.css"><script type="module" src="/desk.js"></script></head>
+<body>
+<header><div class="brand"><img src="/assets/icon-80.png" alt="" width="38" height="38">Isogrammer</div>
+<nav><a href="/manuscript.html" target="_blank" rel="noopener">全文润色</a>
+<a href="/pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4"/></svg>PDF 划词翻译</a>
+<button id="settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>设置</button></nav></header>
+<main>
+<div class="intro"><div><p class="kicker">ISOGRAMMER &nbsp; / &nbsp; <span id="os">DESKTOP</span></p><h1>写作助手</h1></div><button id="state">检查本机模型…</button></div>
+<div class="board">
+  <div class="options">
+    <label>场景<select id="scene"><option value="general">日常写作</option><option value="academic">学术论文</option><option value="email">商务邮件</option><option value="teams">工作沟通</option><option value="chat">日常聊天</option><option value="slides">幻灯片</option></select></label>
+    <label>风格<select id="style"><option value="natural">自然</option><option value="concise">简洁</option><option value="polite">礼貌</option><option value="minimal" id="minimal" hidden>轻度润色</option></select></label>
+    <label>英文<select id="dialect"><option value="en-US">美式</option><option value="en-GB">英式</option></select></label>
+  </div>
+  <div class="manuscript" id="manuscript" hidden>
+    <label>论文部分<select id="section"><option value="auto">自动判断</option><option value="abstract">摘要</option><option value="introduction">引言</option><option value="methods">研究方法</option><option value="results">结果</option><option value="discussion">讨论</option><option value="supplementary">补充材料</option><option value="response">审稿回复</option></select></label>
+    <label class="locks">保留术语<input id="locks" type="text" maxlength="970" placeholder="按原文大小写输入，多个用逗号分隔" autocomplete="off"></label>
+  </div>
+  <div class="pair">
+    <section><div class="row"><strong>原文</strong><button class="link" id="clear">清空</button></div>
+    <textarea id="input" maxlength="4000" placeholder="输入或粘贴中文、英文。试试 adsorption 或 We was ready." aria-label="原文" autofocus></textarea>
+    <small id="count">0 / 4,000</small></section>
+    <section><div class="row"><strong id="outTitle">译文</strong><button class="link" id="copy" disabled>复制结果</button></div>
+    <div id="output" role="status" aria-live="polite"></div><small id="note">翻译方向自动识别</small></section>
+  </div>
+  <div id="variants" hidden>
+    <div class="row"><div id="versions" role="group" aria-label="润色版本"></div><button id="compare" type="button" aria-pressed="false">查看修改</button></div>
+    <p id="reason"></p><p id="verify" hidden>请核对原始数据、限定条件和结论后再采纳。</p>
+  </div>
+  <div class="actions"><button data-action="translate" class="primary">中英互译 <span id="shortcut">⌘ ↵</span></button>
+  <button data-action="polish">润色</button><button data-action="rewrite">句子改写</button><button data-action="check">英文纠错</button><button data-action="suggest">续写</button><button data-action="draft">起草</button></div>
+</div>
+<div id="setup"><strong>本机词典与英文纠错已就绪</strong><span>开启 AI 后可以润色论文和翻译整句。</span><button class="link" id="configure">设置 AI →</button></div>
+<footer><span><span id="place">在本机处理</span> · <span id="version"></span></span><a href="/index.html" target="_blank" rel="noopener">学术审阅与引用 ↗</a></footer>
+</main>
+<dialog id="prefs" aria-labelledby="title"><div class="row"><h2 id="title">设置</h2><button id="close" aria-label="关闭">×</button></div>
+<details id="offline" open><summary>在本机运行 AI</summary>
+<p id="model" role="status"></p>
+<p id="install">请先<a id="get-ollama" href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">安装官方 Ollama ↗</a> 并打开，再点“重新检测”。已安装的用户只需打开 Ollama。</p>
+<p>在本机写论文，请选择下方的“学术润色”。不需要配对码或另一台电脑。下载完成后关闭设置，选择“学术论文”即可开始。</p>
+<div class="buttons"><button id="refresh">重新检测</button><button id="cancel-download" hidden>取消下载</button></div>
+<div class="model-options">
+<div><strong>学术润色</strong><p>Qwen2.5 7B · 可独立完成润色和翻译，适合论文写作。</p><button class="primary" id="full">下载 · 4.7 GB</button></div>
+<div><strong>快速翻译</strong><p>Qwen3 1.7B · 启动更轻，适合划词翻译和短句。</p><button id="quick">下载 · 1.4 GB</button></div>
+</div>
+<progress id="bar" max="100" hidden></progress><p id="progress" role="status"></p>
+<p>按需选择一个即可。下载需要联网，模型由 Ollama 保存在本机。模型空闲保留时间设为 3 分钟。</p>
+</details>
+<section id="remote-settings" hidden>
+<h3>远程使用 Windows 模型</h3>
+<p>首次连接将从微软官网下载并验证 Dev Tunnels 工具。登录与 Windows 相同的微软账号。选区、写作内容和审阅的正文通过专用连接发往 Windows，请勿输入敏感内容。</p>
+<div class="buttons"><input id="pair-code" maxlength="18" aria-label="Windows 配对码" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><button id="connect" class="primary">连接 Windows</button><button id="disconnect" hidden>断开连接</button></div>
+<p id="remote-note" role="status"></p>
+</section>
+<h3>跨应用选区</h3>
+<p id="selection-info">选中文字，打开当前应用菜单 → 服务 → Isogrammer，选择中英互译、英文润色、句子改写或全文润色。也可直接粘贴到写作助手。</p>
+<details id="word-setup"><summary>Word 侧栏和浏览器扩展</summary>
+<p>先运行一次 Microsoft Word，再退出。点击下方按钮会在本机生成仅供 localhost 使用的证书，放入 Word 加载项清单并打开证书。基础功能无需这一步。</p>
+<button id="word">配置 Word 并打开本机证书</button>
+<p id="certificate"></p>
+<p id="trust">核对证书的组织为 Isogrammer、指纹与上方一致后，在“钥匙串访问”中添加到“登录”，仅为此证书设置信任 SSL。重新打开 Word，在加载项里选择 Isogrammer。详见随包说明。</p>
+<p>使用 Chrome 或 Edge 扩展也需先配置以上本机 HTTPS 服务。点击下方按钮，在扩展管理页启用开发者模式并加载打开的 browser 文件夹。</p>
+<button id="extension">显示扩展文件夹</button>
+</details>
+<p id="error" role="alert"></p>
+</dialog></body></html>

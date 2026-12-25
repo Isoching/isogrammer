@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Isogrammer · 中英写作助手",
+  "version": "1.4.0",
+  "description": "按页启用中英翻译、选句改写、编辑框全文润色和可选的实时英文建议。仅连接本机助手，配对后可能由 Windows 主机处理。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmUyivPh6g/Yj6njIReiTeF8jPFCGhXyA8EbxZunPcSr1ilwXKFXlebfu+80tmWwKMNcXbQbgR8miVrbAC+PTNqGd0O51Nex9VumkgA6hHWK1RdwDcZF2whmtQ75dGJ6MfyhAZ12bi1TN49vM3jizrrofIy3XQaLkEU0ck+adXzsL/VkEul1pSf5c5YyqeRhDbLXnDzmhASwWKDbXl4uRM8NrVw+ySZaYfp35uca9z/ZIA6usE3va6IV1wiVGIGpCZ74J55CVVbKDHHM6Rb1HXER883m+zqTjxiDCaGilQJoUXAjOWDvtrRBec6Sv6AE+YbdI7hSe2bD1AuPaYAiznwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "在此页开启或关闭 Isogrammer"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+I"
+      }
+    }
+  }
+}
