@@ -2,12 +2,14 @@
 
 英文论文润色、句子改写和中英互译。可在本机使用 Ollama，支持 Word 侧栏、跨应用选区、浏览器扩展和 PDF 阅读。
 
-## 下载安装
+## 下载安装包
 
-| 设备 | 安装包 |
-| --- | --- |
-| Mac · Apple 芯片 M 系列 | [下载 macOS 1.4.1 arm64 ZIP](https://github.com/Isoching/isogrammer/releases/download/v1.4.1/Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip) |
-| Windows 10/11 · 64 位 Intel 或 AMD | [下载 Windows 1.4.0 x64 EXE](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-Windows-x64.exe) |
+| 设备 | 直接下载 | GitHub 发布页 |
+| --- | --- | --- |
+| **Mac · M 系列芯片** | **[下载 Mac 1.4.1 安装修复版（ZIP，49.4 MB）](https://github.com/Isoching/isogrammer/releases/download/v1.4.1/Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip)** | [v1.4.1 安装说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.1) |
+| **Windows 10/11 · x64** | **[下载 Windows 1.4.0（EXE，44.8 MB）](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-Windows-x64.exe)** | [v1.4.0 安装说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.0) |
+
+在 GitHub 的 **Releases → Assets** 中，Mac 用户请选择 `Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip`。**Source code** 和 **Code → Download ZIP** 仅提供项目源码。
 
 [全部版本](https://github.com/Isoching/isogrammer/releases) · [Mac 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.1/Isogrammer-1.4.1-SHA256SUMS.txt) · [Windows 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-SHA256SUMS.txt) · [安装与兼容性](RELEASE.md)
 
