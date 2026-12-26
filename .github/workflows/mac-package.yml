@@ -1,6 +1,12 @@
 name: Apple Silicon package
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        description: Apple Silicon runner
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
   push:
     branches: [main]
     paths:
@@ -13,7 +19,7 @@ permissions:
   contents: read
 jobs:
   package:
-    runs-on: macos-15
+    runs-on: ${{ inputs.image || 'macos-26' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

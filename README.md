@@ -18,6 +18,19 @@
 3. 回到助手，点 **重新检测 → 学术润色 → 下载**。Qwen2.5 7B 约 4.7 GB，能同时处理英文润色和中英翻译。已装好该模型时会自动识别。
 4. 看到“本机模型已就绪”，关闭设置。选“学术论文”，输入 `The samples was heated to 25 °C.`，点击“学术润色”。长文请打开“全文润色”。无需 Windows 主机、配对码或 API 密钥。
 
+### Mac 源码启动方式
+
+若系统报告安装包“已损坏”，请停止打开该文件。无需更改全局安全设置。熟悉终端的用户也可以在独立目录运行已检查的项目源码，不依赖下载的 .app。
+
+安装 [Node.js 24 LTS](https://nodejs.org/) 和 [Ollama](https://ollama.com/download/mac)，在仓库的 Code 菜单下载源码 ZIP 并解压。打开终端，在解压后的项目根目录执行
+
+```sh
+npm ci --ignore-scripts --omit=dev
+node scripts/mac-console.mjs
+```
+
+这会打开本机写作页面，提供 Ollama 润色、翻译和全文审阅。请保持终端开启，按 Control+C 退出。此启动方式不加载 Mac 系统服务或原生实时浮窗。
+
 ### 在 Windows 上使用
 
 双击上方 EXE，依照首次启动提示[安装 Windows 版 Ollama](https://ollama.com/download/windows) 并下载模型。常用操作见 [Windows 使用说明](DESKTOP.md)。
