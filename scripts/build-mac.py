@@ -1,5 +1,5 @@
 """Package the universal macOS app, or just its Apple Silicon binaries."""
-import argparse, hashlib, io, lzma, plistlib, stat, struct, tarfile, zipfile
+import argparse, hashlib, io, lzma, plistlib, stat, struct, sys, tarfile, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT/'.data/mac-build'
@@ -164,6 +164,13 @@ def build(apple_silicon=False):
         if archive.read(contents+'MacOS/Isogrammer')!=launcher:
             raise ValueError('Packaged launcher does not match the selected architecture')
         assert plistlib.loads(archive.read(contents+'Info.plist'))['CFBundleVersion']==version
+    if sys.platform=='darwin':
+        from mac_seal import seal
+        seal(pkg,archs)
+    else:
+        # Cross-build output is only an intermediate archive, never a release.
+        pkg=pkg.replace(pkg.with_suffix('.unsealed.zip'))
+        print('Local testing only. Rebuild on macOS to sign the entire app before distribution.')
     check=digest(pkg.read_bytes())
     pkg.with_suffix('.zip.sha256').write_text(check+'  '+pkg.name+'\n',encoding='ascii')
     print(pkg.name,len(names),'files',pkg.stat().st_size,'bytes',check)

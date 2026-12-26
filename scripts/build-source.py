@@ -6,7 +6,7 @@ from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 from release_files import ROOT,DIST,version
 
 def collect():
-    specs=['README.md','REMOTE.md','RELEASE.md','THIRD_PARTY.md','DESKTOP.md',
+    specs=['README.md','REMOTE.md','RELEASE.md','THIRD_PARTY.md','DESKTOP.md','.github/workflows/mac-package.yml',
       '.gitignore','.env.example','package.json','package-lock.json','manifest.xml','licenses/*.txt',
       'Isogrammer Desktop.cmd','Isogrammer PDF.cmd','Isogrammer Remote.cmd',
       'browser/manifest.json','browser/*.js','data/academic-corpus.json',

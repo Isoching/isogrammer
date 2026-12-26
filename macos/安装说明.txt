@@ -1,11 +1,11 @@
-Isogrammer 1.4.0  |  Mac 桌面版（候选版）
-适用于 Apple 芯片及 Intel Mac。基础功能面向 macOS 13.5 及更新版本，本地 AI 需要 macOS 14 及以上。此版本在 Windows 上跨平台构建，尚未在 Mac 真机验收。
+Isogrammer 1.4.1  |  Mac 桌面版（候选版）
+适用于 Apple 芯片及 Intel Mac。基础功能面向 macOS 13.5 及更新版本，本地 AI 需要 macOS 14 及以上。此版本在 Apple 芯片 Mac 上构建并校验整个应用包。使用本地临时签名，尚未完成 Developer ID 签名、公证或用户设备验收。
 
 本机使用只需下载 Mac 包，安装并打开 Ollama，在 Isogrammer 设置中选择“学术润色”。无需另一台电脑，也不需要输入配对码。
-GitHub 发行页 https://github.com/Isoching/isogrammer/releases/tag/v1.4.0
+GitHub 发行页 https://github.com/Isoching/isogrammer/releases/tag/v1.4.1
 
 一、安装和打开
-更新时请先在程序坞右键点 Isogrammer，选择“退出”。用新版替换“应用程序”里的旧版，重新打开后检查左下角显示 1.4.0。已装好的本地模型可以继续使用。
+若旧版提示“已损坏”，请勿继续打开旧版。下载 v1.4.1 的 Mac arm64 ZIP 后重新解压。更新时请先在程序坞右键点 Isogrammer，选择“退出”。用新版替换“应用程序”里的旧版，重新打开后检查左下角显示 1.4.1。已装好的本地模型可以继续使用。
 1. 把原始 ZIP 文件完整传到 Mac，在 Mac 上双击解压，打开 Isogrammer-Mac 文件夹。请勿在 Windows 上解压后单独复制 .app 内的文件。
 2. 把 Isogrammer.app 拖到“应用程序”，双击打开。启动后写作面板会在默认浏览器中显示。程序自带运行时和词典，无需终端、Node.js 或 npm。
 3. 本包没有 Apple 开发者 ID 签名和公证。若仅提示无法验证开发者，先确认来源和压缩包完整，再到“系统设置 → 隐私与安全性”查看是否有针对 Isogrammer 的“仍要打开”。仅为这个应用确认。若提示损坏、恶意软件或被组织策略阻止，请停止并联系管理员，不要关闭系统安全保护。

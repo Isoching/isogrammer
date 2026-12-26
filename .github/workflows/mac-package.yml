@@ -1,0 +1,51 @@
+name: Apple Silicon package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mac-package.yml'
+      - 'macos/**'
+      - 'scripts/*mac*.py'
+      - 'scripts/release_files.py'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the previously released bundle
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 2 --max-time 60 -o "$RUNNER_TEMP/old.zip" https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-macOS-Apple-Silicon-arm64.zip
+          echo "d6d414e110b34f8b58d5eaffb22243d3fc055cc3e0f6a9b3fdaabc6fa4b60565  $RUNNER_TEMP/old.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/old.zip" "$RUNNER_TEMP/previous"
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/previous/Isogrammer-Mac/Isogrammer.app" || echo "The 1.4.0 bundle failed verification"
+      - name: Compile and assemble on Apple Silicon
+        run: |
+          test "$(uname -m)" = arm64
+          python scripts/mac-native.py
+          npm ci --ignore-scripts --omit=dev --no-audit --no-fund
+          python -m pip install Pillow
+          node --test test/mac.test.js test/native-live.test.js
+          python scripts/build-mac.py --apple-silicon
+      - name: Check signature, launch the packaged app and exercise offline features
+        run: python scripts/mac-smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macOS-arm64
+          path: dist/Isogrammer-*-macOS-Apple-Silicon-arm64.zip*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

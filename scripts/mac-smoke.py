@@ -1,0 +1,57 @@
+"""CI smoke test for the final macOS archive, on a clean Apple Silicon runner."""
+from pathlib import Path
+import hashlib,json,os,platform,subprocess,time,urllib.request
+from tempfile import TemporaryDirectory
+from release_files import ROOT,DIST,version
+
+if platform.system()!='Darwin' or platform.machine()!='arm64' or os.getenv('GITHUB_ACTIONS')!='true':
+    raise SystemExit('Use the isolated macOS arm64 CI runner.')
+archive=DIST/f'Isogrammer-{version}-macOS-Apple-Silicon-arm64.zip'
+origin='http://127.0.0.1:32167'
+def api(tool,data=None):
+    request=urllib.request.Request(origin+'/api/'+tool,
+        data=json.dumps(data).encode() if data else None,
+        headers={'X-Isogrammer':'1','Origin':origin,'Content-Type':'application/json'})
+    with urllib.request.urlopen(request,timeout=5) as response:
+        return json.load(response)
+
+with TemporaryDirectory() as tmp:
+    subprocess.run(['ditto','-x','-k',archive,tmp],check=True)
+    app=Path(tmp)/'Isogrammer-Mac/Isogrammer.app'
+    subprocess.run(['codesign','--verify','--deep','--strict','--verbose=2',app],check=True)
+    subprocess.run(['codesign','--display','--verbose=3',app],check=True)
+    launcher=app/'Contents/MacOS/Isogrammer'
+    node=app/'Contents/Resources/runtime/arm64/node'
+    for exe in [launcher,node]:
+        assert os.access(exe,os.X_OK)
+        assert subprocess.check_output(['lipo','-archs',exe],text=True).strip()=='arm64'
+    subprocess.run([node,'--version'],check=True)
+    worker=subprocess.Popen([launcher])
+    try:
+        for attempt in range(40):
+            if worker.poll() is not None:
+                raise RuntimeError('Native launcher stopped unexpectedly')
+            try:
+                status=api('mac/status')
+                break
+            except (OSError,TimeoutError):
+                time.sleep(0.5)
+        else: raise RuntimeError('Local service did not start')
+        assert status['version']==version and status['platform']=='mac'
+        assert api('desktop',{'action':'translate','text':'adsorption'})['result']=='吸附'
+        assert api('desktop',{'action':'polish','live':True,'text':'We was ready.'})['result']=='We were ready.'
+        with urllib.request.urlopen(origin+'/manuscript.html',timeout=5) as page:
+            assert '全文润色' in page.read().decode()
+        print('Verified native launcher, local Node service, dictionary, live grammar and manuscript page')
+    finally:
+        if worker.poll() is None:
+            worker.terminate()
+            worker.wait(timeout=10)
+    subprocess.run(['codesign','--verify','--deep','--strict','--verbose=2',app],check=True)
+    # A change to a bundled page must be detected even if the executable is intact.
+    page=app/'Contents/Resources/app/macos/desk.html'
+    page.write_bytes(page.read_bytes()+b' ')
+    if subprocess.run(['codesign','--verify','--strict',app],capture_output=True).returncode==0:
+        raise RuntimeError('The resource seal did not protect the bundled page')
+    print('Resource modification rejected as expected')
+print('Final archive SHA-256',hashlib.sha256(archive.read_bytes()).hexdigest())
