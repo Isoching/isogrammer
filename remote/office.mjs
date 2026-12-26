@@ -3,7 +3,7 @@ import { pipeline } from 'node:stream/promises';
 import { createRelease } from '../src/release.js';
 import { allowedTool,readPayload } from '../src/remote-routes.js';
 
-const macVersion='Isogrammer-1.4.0-macOS-';
+const macVersion='Isogrammer-1.4.1-macOS-';
 const installerName=macVersion+(existsSync(new URL('../dist/'+macVersion+'Apple-Silicon-arm64.zip',import.meta.url))
   ? 'Apple-Silicon-arm64.zip' : 'universal.zip');
 const installer=new URL('../dist/'+installerName,import.meta.url);

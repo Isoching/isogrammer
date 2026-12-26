@@ -1,4 +1,4 @@
-# Isogrammer 1.4.0
+# Isogrammer
 
 英文论文润色、句子改写和中英互译。可在本机使用 Ollama，支持 Word 侧栏、跨应用选区、浏览器扩展和 PDF 阅读。
 
@@ -6,12 +6,14 @@
 
 | 设备 | 安装包 |
 | --- | --- |
-| Mac · Apple 芯片 M 系列 | [下载 macOS arm64 ZIP](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-macOS-Apple-Silicon-arm64.zip) |
-| Windows 10/11 · 64 位 Intel 或 AMD | [下载 Windows x64 EXE](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-Windows-x64.exe) |
+| Mac · Apple 芯片 M 系列 | [下载 macOS 1.4.1 arm64 ZIP](https://github.com/Isoching/isogrammer/releases/download/v1.4.1/Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip) |
+| Windows 10/11 · 64 位 Intel 或 AMD | [下载 Windows 1.4.0 x64 EXE](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-Windows-x64.exe) |
 
-[全部版本](https://github.com/Isoching/isogrammer/releases) · [SHA-256 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-SHA256SUMS.txt) · [安装与兼容性](RELEASE.md)
+[全部版本](https://github.com/Isoching/isogrammer/releases) · [Mac 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.1/Isogrammer-1.4.1-SHA256SUMS.txt) · [Windows 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-SHA256SUMS.txt) · [安装与兼容性](RELEASE.md)
 
 ### 在 Mac 上使用本地 AI
+
+**旧版提示“已损坏”时请点“取消”，改用上方 1.4.1 版。** 退出旧版后用新版替换“应用程序”中的 Isogrammer.app。已安装的 Ollama 和模型可以继续使用。
 
 1. 确认使用 Apple 芯片和 [macOS 14 或更新版本](https://docs.ollama.com/macos)。下载上方 Mac ZIP，双击解压，从 Isogrammer-Mac 文件夹将 **Isogrammer.app** 拖入“应用程序”。
 2. 打开 Isogrammer。首次未检测到模型时会显示设置。点击“安装官方 Ollama”，也可以直接[下载 Mac 版 Ollama](https://ollama.com/download/mac)。安装后打开 Ollama。
@@ -35,7 +37,7 @@ node scripts/mac-console.mjs
 
 双击上方 EXE，依照首次启动提示[安装 Windows 版 Ollama](https://ollama.com/download/windows) 并下载模型。常用操作见 [Windows 使用说明](DESKTOP.md)。
 
-此版本尚无 Apple Developer ID 签名、公证或 Windows 发布者签名。请核对来源和校验值，遵守设备管理策略。Mac 安装包由 Windows 跨平台构建，尚未在 Mac 真机验收。若系统阻止运行，请按 [Mac 安装说明](macos/安装说明.txt) 排查。
+此版本尚无 Apple Developer ID 签名、公证或 Windows 发布者签名。请核对来源和校验值，遵守设备管理策略。Mac 1.4.1 已在 Apple 芯片的 macOS 构建机完成整包临时签名、解压校验与启动测试。浏览器下载后的首次打开仍受系统安全策略限制。若系统阻止运行，请按 [Mac 安装说明](macos/安装说明.txt) 排查。
 
 ## 项目与开发
 
@@ -127,7 +129,7 @@ Word 只需注册一次本项目的 `manifest.xml`。侧栏使用固定地址 `h
 
 **远程试用**　如果 Windows 已安装模型，在 Windows 运行 [Isogrammer Remote.cmd](Isogrammer%20Remote.cmd)，按窗口提示登录，在 Mac 浏览器打开显示的私有链接并配对。Mac 无需安装本地模型或应用。请求经过微软私有开发隧道，适合非敏感内容。查看[远程使用说明](REMOTE.md)。
 
-**打包版**　将 `Isogrammer-1.4.0-macOS-universal.zip` 传到 Mac 后双击解压，把 `Isogrammer.app` 拖入“应用程序”并打开。适用于 macOS 13.5 起的 Apple 芯片及 Intel Mac。写作面板在默认浏览器中打开，服务由程序坞里的应用管理。双击应用即可使用离线词典、基础纠错和 PDF 阅读。该包尚无 Apple 开发者 ID 签名或公证，未在 Mac 真机上验收。请参阅[随包说明](macos/安装说明.txt)和 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)。
+**打包版**　将 `Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip` 传到 Mac 后双击解压，把 `Isogrammer.app` 拖入“应用程序”并打开。适用于 macOS 13.5 起的 Apple 芯片 Mac。写作面板在默认浏览器中打开，服务由程序坞里的应用管理。双击应用即可使用离线词典、基础纠错和 PDF 阅读。该包尚无 Apple 开发者 ID 签名或公证，浏览器首次下载可能触发安全提示。请参阅[随包说明](macos/安装说明.txt)和 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)。
 
 **完整翻译及写作**　在 macOS 14 或更高版本上安装并打开 [Ollama](https://ollama.com/download/mac)，于助手中点击 **设置 → 重新检测 → 快速翻译**。可选的主模型用于长句及学术改写。Word 和浏览器扩展的本机证书设置见随包说明。无需在目标 Mac 上安装开发工具。
 
