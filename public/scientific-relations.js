@@ -1,6 +1,7 @@
 // Compare explicit relations on top of identifier checks. An unrecognised
 // construction is inconclusive, not proof of equivalent meaning.
-const association = /\b(?:while|when|during|after|as (?:the )?(?:pressure|temperature|concentration)|associated with|linked to|correlat(?:es?|ed) with|(?:correlation|association) between|coincided with|accompanied by|in parallel with)\b/i;
+const concurrent = /\b(?:while|when|during|after|as (?:the )?(?:pressure|temperature|concentration))\b/i;
+const association = /\b(?:associated with|linked to|correlat(?:es?|ed) with|(?:correlation|association) between|coincided with|accompanied by|in parallel with)\b/i;
 const cause = /\b(?:caus(?:e[sd]?|ing)|leads? to|led to|leading to|result(?:s|ed|ing)? (?:in|from)|because|due to|owing to|attribut(?:ed|able) to|drives?|drove|driven by|gave rise to|brought about)\b/i;
 const intervention = /\b(?:increasing|decreasing|changing|adjusting|raising|lowering) (?:[^.!?;,\r\n]|\.(?=\d)){1,95}?\b(?:raised|increased|reduced|decreased|lowered|elevated|improved) (?:the |an? )?[a-z]/i;
 const hasCause = text => cause.test(text) || intervention.test(text) ||
@@ -86,7 +87,9 @@ function samplePair(text) {
 }
 
 export function scientificRelationsPreserved(original, replacement) {
-  if (association.test(original) && !hasCause(original) && hasCause(replacement)) return false;
+  if ((association.test(original) || concurrent.test(original)) && !hasCause(original) && hasCause(replacement)) return false;
+  // A rewrite can also weaken a causal finding into an association.
+  if (association.test(replacement) && !hasCause(replacement) && hasCause(original)) return false;
   if (tentative.test(original) && !definitive.test(original) && definitive.test(replacement)) return false;
 
   const first = samplePair(original);

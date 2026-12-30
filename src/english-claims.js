@@ -1,3 +1,5 @@
+import { unitsPreserved } from './scientific-units.js';
+
 // These checks run on English edits only. They are deliberately independent
 // of the model's verdict, and do not attempt to interpret ambiguous clauses.
 const metrics = /\b(?:flux|permeance|permeability|rejection|retention|yield|conversion|selectivity|purity|pressure|temperature|concentration|recovery|porosity|thickness|resistance|conductivity|efficiency|capacity|accuracy|precision|recall|sensitivity|specificity|survival|mortality|uptake|viscosity|density|solubility|diffusivity|stability|strength|mass|volume|diameter|size)\b/gi;
@@ -15,6 +17,11 @@ const terms = [
 const canonical = s => s.replace(/\s+/g,'').replaceAll('µ','μ');
 const signature = (s, pattern, normalize=canonical) => (s.match(pattern)??[]).map(normalize).sort().join('|');
 const counted = (text, pattern) => (text.match(pattern)??[]).length;
+
+// Repeating an analysis is not necessarily repeating an experiment. Restrict
+// the test to quantified nouns so "the pump runs" is not treated as a count.
+const repeats = /\b(?:both|all|several|multiple|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:(?:independent|experimental|separate|consecutive|replicate|technical|parallel)\s+)*(runs|trials|replicates|batches|experiments|analyses)\b/gi;
+const repeatedObjects = text => Array.from(text.matchAll(repeats), match=>match[0].toLowerCase().replace(/\s+/g,' ')).sort().join('|');
 
 function metricFacts(text) {
   const facts=new Map();
@@ -55,8 +62,19 @@ export function copiesNearbyDetail(source,edit,context) {
   return content(edit).some(token=>nearby.has(token)&&!before.has(token));
 }
 
+// Agreement fixes should preserve an explicit countable subject. Check only
+// the same noun in subject position, allowing an unrelated change in syntax.
+const subject = /^(?:the|these|those|this|that|a)\s+(sample|result|measurement|membrane|catalyst)(s?)\s+(?:was|were|is|are|has|have)\b/i;
 export function claimConflict(source,edit) {
+  if(!unitsPreserved(source, edit))return 'unit symbols';
   if(!/[a-z]{2}/i.test(source)||/[\u3400-\u9fff]/u.test(source))return;
+  if(repeatedObjects(source)!==repeatedObjects(edit))return 'what was repeated';
+  if(/\b(?:remained|stayed|continued to be) (?:above|below)\b/i.test(edit) &&
+     !/\b(?:remain(?:s|ed)?|stay(?:s|ed)?|continued|consistently|throughout|always|persistently)\b/i.test(source))
+    return 'duration of the observation';
+  const from = subject.exec(source.trim()), to = subject.exec(edit.trim());
+  if (from && to && from[1].toLowerCase() === to[1].toLowerCase() && from[2].length !== to[2].length)
+    return 'singular or plural subject';
   // A writing template is not evidence. Reject newly inserted prompts to fill
   // in a method, value or citation, even when no numerical value has changed.
   const slots=/\[[^\]\r\n]{1,180}\]|\{\{?[^{}\r\n]{1,180}\}\}?|<[\w -]{1,60}>|\b(?:TBD|TODO|FIXME|XXX+)\b/gi;

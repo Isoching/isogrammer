@@ -1,5 +1,6 @@
 import { isActionableReview } from '../public/analysis.js';
 import { RequestError, upstream } from './errors.js';
+import { unitsPreserved } from './scientific-units.js';
 
 export const categories = ['Spelling', 'Grammar', 'Punctuation', 'Clarity', 'Fluency', 'Tone', 'Inclusive language', 'Style'];
 const string = { type: 'string' };
@@ -53,7 +54,8 @@ export function reviewResult(text, output, provider = 'OpenAI') {
     const { original, replacement, category, message } = item ?? {};
     if (typeof original !== 'string' || !original.trim() || original.length > 240 || /[\r\n]/.test(original) ||
         typeof replacement !== 'string' || replacement.length > 800 || /[\r\n]/.test(replacement) || original === replacement ||
-        !categories.includes(category) || !isActionableReview({ original, replacement, message })) continue;
+        !categories.includes(category) || !isActionableReview({ original, replacement, message }) ||
+        !unitsPreserved(original, replacement)) continue;
     const start = text.indexOf(original);
     if (start < 0 || text.indexOf(original, start + 1) !== -1 ||
         issues.some(issue => start < issue.start + issue.original.length && issue.start < start + original.length)) continue;

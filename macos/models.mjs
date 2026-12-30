@@ -2,18 +2,18 @@ import { Readable } from 'node:stream';
 import { createInterface } from 'node:readline';
 
 const ollama='http://127.0.0.1:11434/api/';
-export const options = { quick:'qwen3:1.7b', full:'qwen2.5:7b' };
+export const options = { quick:'qwen3:1.7b', full:'qwen3:8b' };
 
 export function selectModels(available) {
   const first = (...candidates) => candidates.find(name=>available.includes(name));
-  const core = first(options.full,'qwen3:8b','qwen3:4b','qwen2.5:3b',options.quick,'qwen2.5:1.5b');
+  const core = first(options.full,'qwen2.5:7b','qwen3:4b','qwen2.5:3b',options.quick,'qwen2.5:1.5b');
   const quick = first(options.quick,'qwen2.5:1.5b');
   return {ollamaModel:core,ollamaTranslationModel:quick,ollamaFastModel:quick};
 }
 
 export function localModels(onChange, request = fetch) {
   let current = {}, online = false, task, pending, download;
-  const state = () => ({online, main:current.ollamaModel, quick:current.ollamaTranslationModel, task});
+  const state = () => ({online, main:current.ollamaModel, quick:current.ollamaTranslationModel, targets:options, task});
   async function refresh() {
     if (pending) return pending;
     pending = (async()=>{
@@ -47,7 +47,10 @@ export function localModels(onChange, request = fetch) {
         if (row.status==='success') success=true;
       }
       if(!success) throw Error();
+      // A status poll started before the pull completed may still list the old model.
+      if(pending) await pending;
       await refresh();
+      if(![current.ollamaModel,current.ollamaTranslationModel].includes(model)) throw Error();
       task={model,done:true};
     } catch { task={model,error:true,cancelled:download?.signal.aborted}; }
     finally {download=undefined;}

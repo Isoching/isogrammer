@@ -94,6 +94,10 @@ namespace Isogrammer {
                         var live=new StringContent("{\"text\":\"We was ready.\",\"action\":\"polish\",\"live\":true,\"scene\":\"academic\",\"context\":{\"before\":\"First trial.\",\"after\":\"Second trial.\"}}",Encoding.UTF8,"application/json");
                         var suggestion=http.PostAsync(Origin+"/api/desktop",live).Result;
                         if(!suggestion.IsSuccessStatusCode||!suggestion.Content.ReadAsStringAsync().Result.Contains("We were ready."))return 6;
+                        var pane=http.GetStringAsync(Origin+"/index.html").Result;
+                        if(!pane.Contains(Binary.GetName().Version.ToString(3))||!pane.Contains("word-apply")||!pane.Contains("word-undo"))return 7;
+                        if(!http.GetStringAsync(Origin+"/manuscript.html").Result.Contains("化学与化工 · 审稿模式"))return 8;
+                        if(!http.GetStringAsync(Origin+"/referee.js").Result.Contains("refereeNotes"))return 9;
                     }
                 }
                 return 0;

@@ -26,6 +26,7 @@ const ornate = /\b(?:utili[sz](?:ed?|ing|ation)|aforementioned|endeavou?red|faci
 const informal = /\b(?:got (?:higher|lower|better|worse)|went (?:up|down)|a (?:lot|bunch) of|pretty (?:high|low|good))\b/i;
 const buriedVerb = /\b(?:(?:performed|conducted|carried out|undertook|made)\s+(?:an?\s+|the\s+)?(?:analysis|assessment|comparison|evaluation|measurement|investigation|determination|examination)s?\s+(?:of|between)|(?:was|were)\s+(?:used|employed)\s+for the (?:measurement|determination|assessment|analysis) of)\b/i;
 const padding = /\b(?:in the present study|it is well known that|a (?:very )?high degree of|in order to|for the purpose of|due to the fact that|in the case of|as a matter of fact)\b/i;
+const indirectChange = /\b(?:result(?:s|ed|ing)? in|led to|leads? to|caused?) an? (?:increase|decrease|reduction|rise|decline|drop|change) in\b/i;
 const editorialNoise = /\b(?:delve[sd]? into|pivotal role|underscor(?:es?|ed) the importance of|sheds? light on|a testament to|groundbreaking|remarkabl[ey]|notabl[ey]|intricate interplay|novel insights?)\b/i;
 
 export function inferSection(text) {
@@ -100,6 +101,8 @@ export function diagnosePassage(text, mode, context = {}) {
   }
   if (facts.buried && mode !== 'expand') add('A direct verb could make the action easier to follow.', '可用直接动词交代研究动作。', 
     'Use a precise verb instead of a support verb plus a noun. Keep the same actor and experimental procedure.');
+  if (mode === 'academic' && indirectChange.test(text)) add('A direct verb can express the effect more concisely.',
+    '可用直接动词说明变化，保留因果关系。', 'Use a direct verb for the effect. Retain the cause, the direction of change, and every condition.');
   if (facts.padding && !facts.verbose.length && mode !== 'expand') add('Check the introductory wording for redundancy.', '检查是否可以删去冗余铺垫。',
     'Trim scaffolding while retaining the purpose and scope of this study.');
   const casual = text.match(informal)?.[0];

@@ -67,7 +67,7 @@ async function polishManuscript(data,source,wrap,models,corpus,preferences,scene
     corpus,terms:corpus?.termNames??[],preferences:{dialect:preferences.dialect,tone,dictionary:locks},
     respond:models.respond,signal:models.signal,desktopPolish:{
       goal:(rewrite?'Recast the sentence for '+scenes[scene].en+'. Keep the same speaker and purpose. ':'')+
-        goals[tone]+' Respect profile.english and keep each acceptedTerms entry verbatim, including case. If the original has no useful improvement, return an empty list.',
+        goals[tone]+' Keep formulae and unit symbols verbatim. Never spell them out. Preserve singular and plural subjects when correcting agreement. Respect profile.english and keep each acceptedTerms entry verbatim, including case. If the original has no useful improvement, return an empty list.',
       accept:candidate=>safeRevision(source,candidate)&&locks.every((term,i)=>count(candidate,term)===lockCounts[i])
     }
   });
@@ -94,7 +94,7 @@ async function livePolish({source,wrap,models,corpus,preferences,scene,context})
   const safe=text=>text && safeRevision(source,text) &&
     scientificTokensPreserved(source,text,corpus?.termNames??[],[],true);
   if(safe(local.result))return {...local,result:wrap(local.result),scene};
-  const fast=source.length<=400 && !/[\d±≤≥]/.test(source) && models.fastRespond;
+  const fast=scene!=='academic' && source.length<=400 && !/[\d±≤≥]/.test(source) && models.fastRespond;
   const run=fast||models.respond;
   if(!run || source.length<12)return keep;
   const value=await run({instructions:'Copyedit ONLY the target in '+preferences.dialect+' for '+scenes[scene].en+

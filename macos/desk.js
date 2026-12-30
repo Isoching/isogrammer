@@ -3,6 +3,18 @@ const $=id=>document.getElementById(id);
 const input=$('input'),output=$('output'),prefs=$('prefs');
 const titles={translate:'译文',polish:'润色结果',rewrite:'改写结果',check:'纠错结果',suggest:'续写建议',draft:'草稿'};
 const routes={local:'离线词典',main:'本机主模型',fast:'本机快速模型'};
+const downloadLabels={full:$('full').textContent,quick:$('quick').textContent};
+$('review-paper').addEventListener('click',async event=>{
+  if(!input.value.trim()||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const target=window.open('about:blank','_blank');
+  if(!target){$('note').textContent='请允许本机页面打开审阅窗口。';return;}
+  target.opener=null;
+  try{
+    const {id}=await call('mac/manuscript',{text:input.value});
+    target.location.replace(location.origin+'/manuscript.html#'+id);
+  }catch(e){target.close();$('note').textContent=fail(e);}
+});
 let current,timer,available=false,remoteId;
 
 async function call(endpoint,body,signal,extra={}) {
@@ -39,7 +51,7 @@ async function status() {
     remoteId=peer.id;
     available=peer.connected||!!s.main;
     $('version').textContent=s.version;
-    $('state').textContent=peer.connected?'已连接 Windows':s.main?'本机模型已就绪':'离线词典模式';
+    $('state').textContent=peer.connected?'已连接 Windows':s.main?'本机 · '+s.main:'离线词典模式';
     $('place').textContent=peer.connected?'Windows 主机处理':'在本机处理';
     $('remote-note').textContent=peer.stage||'在 Windows 电脑上启动 Isogrammer Remote，输入该窗口的配对码。';
     $('connect').hidden=$('pair-code').hidden=!!peer.connected;
@@ -56,12 +68,16 @@ async function status() {
     $('bar').value=t?.percent||0;
     $('progress').textContent=!t?'':t.cancelled?'已取消，可重新下载。':t.error?'下载失败，请检查网络和剩余空间，重新点击可重试。':
       t.done?t.model+' 已下载。':t.model+' 正在下载，当前文件 '+t.percent+'%';
-    $('quick').textContent=s.quick==='qwen3:1.7b'?'已安装':'下载 · 1.4 GB';
-    $('full').textContent=s.main==='qwen2.5:7b'?'已安装':'下载 · 4.7 GB';
-    $('quick').disabled=!s.online||running||s.quick==='qwen3:1.7b';
-    $('full').disabled=!s.online||running||s.main==='qwen2.5:7b';
+    for(const key of ['full','quick']){
+      const target=s.targets?.[key];
+      const installed=target && (key==='full'?s.main:s.quick)===target;
+      $(key).textContent=installed?(key==='full'?'正在使用':'已安装'):downloadLabels[key];
+      $(key).disabled=!s.online||!!running||!!installed;
+    }
     if (running||peer.connecting||peer.connected||(!s.online&&prefs.open)) timer=setTimeout(status,peer.connected?15000:running||peer.connecting?1300:4000);
     certificate(s.fingerprint);
+    $('word-service').textContent='Word 插件服务 '+s.version+' · '+(s.fingerprint?
+      '已启动。若已完成首次配置，直接在 Word 打开 Isogrammer。':'未连接。请退出旧版助手并完成首次配置。');
     $('error').textContent='';
     return s;
   } catch (e) {
@@ -211,18 +227,27 @@ async function receiveSelection() {
     void run(result.action||'translate');
   } catch(e){output.textContent=fail(e);}
 }
-window.addEventListener('hashchange',receiveSelection);
+function openWordSetup(){
+  history.replaceState(null,'','/');
+  $('word-setup').open=true;
+  settings();
+  $('word-setup').scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',()=>location.hash==='#word'?openWordSetup():receiveSelection());
 window.addEventListener('focus',status);
-if(location.hash==='#document')location.replace('/manuscript.html');
+if(location.hash==='#word')openWordSetup();
+else if(location.hash==='#document')location.replace('/manuscript.html');
 else if(location.hash==='#setup'){history.replaceState(null,'','/');settings();}
 else {
-  if(location.hash==='#academic'){
+  const startAcademic=location.hash==='#academic';
+  if(startAcademic){
     history.replaceState(null,'','/');
     $('scene').value='academic'; updateScene(); input.focus();
   }
   const home=!location.hash && !location.search && !input.value && $('scene').value==='general';
   void status().then(s=>{
     if (location.hash) return receiveSelection();
+    if(startAcademic && s && !remoteId && (!s.main || s.main!==s.targets?.full) && !input.value && !prefs.open) return settings();
     if (!home || !s || s.platform!=='mac' || available || input.value || prefs.open) return;
     try {
       if (localStorage.getItem('isogrammer-model-setup-seen'))return;

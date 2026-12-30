@@ -44,6 +44,9 @@ test('blocks added causality and inflated evidence without suppressing supported
   assert.equal(checked(observation, 'Increasing the feed pressure from 2 bar to 4 bar raised the membrane flux.'), false);
   assert.equal(checked(observation, 'The membrane flux rose when the feed pressure increased from 2 bar to 4 bar.'), true);
   assert.equal(checked('Higher pressure was associated with a rise in flux.', 'Higher pressure caused a rise in flux.'), false);
+  assert.equal(checked('An increase in pressure from 1 bar to 4 bar resulted in a decrease in flux.',
+    'The pressure increase from 1 bar to 4 bar was associated with a decrease in flux.'), false);
+  assert.equal(checked('Higher pressure led to a rise in flux.', 'Higher pressure correlated with a rise in flux.'), false);
   assert.equal(checked('Higher pressure led to a rise in flux.', 'Higher pressure caused the increase in flux.'), true);
   assert.equal(checked('This suggests pore blocking.', 'This proves pore blocking.'), false);
   assert.equal(checked('This suggests pore blocking.', 'These results suggest pore blocking.'), true);

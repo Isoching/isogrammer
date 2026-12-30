@@ -43,14 +43,14 @@ test('Windows portable starts without Word or Ollama and never downloads automat
 test('pull can be cancelled, retried, and cannot be duplicated',async()=>{
   let loaded=false, count=0;
   const local=localModels(()=>{},async(url,{signal,body})=>{
-    if(url.endsWith('/tags'))return Response.json({models:loaded?[{name:'qwen2.5:7b'}]:[]});
-    assert.equal(JSON.parse(body).model,'qwen2.5:7b');
+    if(url.endsWith('/tags'))return Response.json({models:[{name:'qwen2.5:7b'},...(loaded?[{name:'qwen3:8b'}]:[])]});
+    assert.equal(JSON.parse(body).model,'qwen3:8b');
     count++;
     if(count===1)return new Promise((ok,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
     loaded=true;
     return new Response('{"status":"success"}\n');
   });
-  await local.refresh();
+  assert.equal((await local.refresh()).main,'qwen2.5:7b');
   assert.equal(local.start('full'),true);
   assert.equal(local.start('quick'),false);
   local.cancel();
@@ -58,7 +58,7 @@ test('pull can be cancelled, retried, and cannot be duplicated',async()=>{
   assert.equal(local.state().task.cancelled,true);
   assert.equal(local.start('full'),true);
   for(let i=0;i<50&&!local.state().task.done;i++)await new Promise(resolve=>setTimeout(resolve,10));
-  assert.equal(local.state().main,'qwen2.5:7b');
+  assert.equal(local.state().main,'qwen3:8b');
   assert.equal(local.start('full'),false);
   assert.equal(count,2);
 });

@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/desk.css"><script type="module" src="/desk.js"></script></head>
 <body>
 <header><div class="brand"><img src="/assets/icon-80.png" alt="" width="38" height="38">Isogrammer</div>
-<nav><a href="/manuscript.html" target="_blank" rel="noopener">全文润色</a>
+<nav><a href="/manuscript.html" id="review-paper" target="_blank" rel="noopener">论文审阅 · 全文润色</a>
 <a href="/pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h4"/></svg>PDF 划词翻译</a>
 <button id="settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>设置</button></nav></header>
 <main>
@@ -44,7 +44,7 @@
 <p>在本机写论文，请选择下方的“学术润色”。不需要配对码或另一台电脑。下载完成后关闭设置，选择“学术论文”即可开始。</p>
 <div class="buttons"><button id="refresh">重新检测</button><button id="cancel-download" hidden>取消下载</button></div>
 <div class="model-options">
-<div><strong>学术润色</strong><p>Qwen2.5 7B · 可独立完成润色和翻译，适合论文写作。</p><button class="primary" id="full">下载 · 4.7 GB</button></div>
+<div><strong>学术润色</strong><p>Qwen3 8B · 下载后自动优先用于论文润色，也能翻译。已有模型会保留。</p><button class="primary" id="full">下载 · 5.2 GB</button></div>
 <div><strong>快速翻译</strong><p>Qwen3 1.7B · 启动更轻，适合划词翻译和短句。</p><button id="quick">下载 · 1.4 GB</button></div>
 </div>
 <progress id="bar" max="100" hidden></progress><p id="progress" role="status"></p>
@@ -59,10 +59,13 @@
 <h3>跨应用选区</h3>
 <p id="selection-info">选中文字，打开当前应用菜单 → 服务 → Isogrammer，选择中英互译、英文润色、句子改写或全文润色。也可直接粘贴到写作助手。</p>
 <details id="word-setup"><summary>Word 侧栏和浏览器扩展</summary>
+<p id="word-service" role="status"></p>
 <p>先运行一次 Microsoft Word，再退出。点击下方按钮会在本机生成仅供 localhost 使用的证书，放入 Word 加载项清单并打开证书。基础功能无需这一步。</p>
 <button id="word">配置 Word 并打开本机证书</button>
 <p id="certificate"></p>
 <p id="trust">核对证书的组织为 Isogrammer、指纹与上方一致后，在“钥匙串访问”中添加到“登录”，仅为此证书设置信任 SSL。重新打开 Word，在加载项里选择 Isogrammer。详见随包说明。</p>
+<p>在 Word 中打开 Isogrammer，选择“校对 → 全文 → 学术润色”。保持侧栏打开，勾选实时本地校对、实时逐句润色和正文下划线。红色为语言修改，紫红色为待核实问题。</p>
+<p>正文下划线需要支持标记功能的 Microsoft 365 订阅版 Word。其他版本可在侧栏点“定位”，选中原文后按“一键修改”。</p>
 <p>使用 Chrome 或 Edge 扩展也需先配置以上本机 HTTPS 服务。点击下方按钮，在扩展管理页启用开发者模式并加载打开的 browser 文件夹。</p>
 <button id="extension">显示扩展文件夹</button>
 </details>

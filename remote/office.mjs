@@ -3,15 +3,15 @@ import { pipeline } from 'node:stream/promises';
 import { createRelease } from '../src/release.js';
 import { allowedTool,readPayload } from '../src/remote-routes.js';
 
-const macVersion='Isogrammer-1.4.1-macOS-';
-const installerName=macVersion+(existsSync(new URL('../dist/'+macVersion+'Apple-Silicon-arm64.zip',import.meta.url))
-  ? 'Apple-Silicon-arm64.zip' : 'universal.zip');
-const installer=new URL('../dist/'+installerName,import.meta.url);
 const staticFiles=new Set(['index.html','styles.css','app.js','analysis.js','document.js','word-annotations.js',
   'selection-tools.js','sentence-review.js','citations-ui.js','ui.js','review-diff.js','manuscript-checks.js',
   'tense-check.js','translation.js','translation-terms.js','updates.js','passage-context.js','manuscript-engine.js',
-  'edit-intelligence.js','scientific-relations.js','edit-preferences.js']);
+  'edit-intelligence.js','scientific-relations.js','edit-preferences.js','referee.js']);
 const release=createRelease(staticFiles);
+const macVersion='Isogrammer-'+release.info().version+'-macOS-';
+const installerName=macVersion+(existsSync(new URL('../dist/'+macVersion+'Apple-Silicon-arm64.zip',import.meta.url))
+  ? 'Apple-Silicon-arm64.zip' : 'universal.zip');
+const installer=new URL('../dist/'+installerName,import.meta.url);
 const hostApi='https://localhost:3000/api/';
 
 export async function workspaceFile(path,res) {

@@ -1,6 +1,7 @@
 import { sentenceAt } from './analysis.js';
 import { passageContextFor } from './passage-context.js';
 import { nativeAnnotations } from './word-annotations.js';
+import { wordDiff } from './review-diff.js';
 
 const historyKey = 'isogrammer-activity-v1';
 const changed = 'The text or selection changed. Run the tool again before applying this change.';
@@ -98,6 +99,90 @@ export async function applyTrackedEdit(context, edit) {
     document.changeTrackingMode = 'Off';
     await context.sync();
   }
+}
+
+// Keep equal text out of the write ranges. In particular, replacing "was" in
+// a sentence must not reformat the author's subscripts, fields or equations.
+export function wordEditParts(original,replacement) {
+  const parts=[];
+  let offset=0,pending;
+  for(const {kind,text} of wordDiff(original,replacement)){
+    if(kind==='equal'){pending=undefined;offset+=text.length;continue;}
+    if(!pending){
+      pending={start:offset,original:'',replacement:'',where:'Replace'};
+      parts.push(pending);
+    }
+    if(kind==='delete'){pending.original+=text;offset+=text.length;}
+    else pending.replacement+=text;
+  }
+  for(const part of parts)if(!part.original){
+    // Word search cannot anchor an empty string. Insert next to an existing
+    // token without replacing it or its formatting.
+    const next=/^\S+|^\s+/u.exec(original.slice(part.start));
+    if(next){part.original=next[0];part.where='Before';}
+    else{
+      const previous=/\S+$|\s+$/u.exec(original);
+      if(!previous)throw Error(changed);
+      part.start=previous.index;part.original=previous[0];part.where='After';
+    }
+  }
+  return parts;
+}
+
+export function reviewPlan(text,edits){
+  let cursor=0,after='';
+  const sorted=[...edits].sort((a,b)=>a.start-b.start);
+  const inverse=[];
+  for(const {start,original,replacement,note} of sorted){
+    if(note||!Number.isSafeInteger(start)||start<cursor||!original||typeof replacement!=='string'||
+       !replacement.trim()||original===replacement||/[\r\n\v\f\u0007\ufffc]/.test(original+replacement)||
+       text.slice(start,start+original.length)!==original)throw Error(changed);
+    after+=text.slice(cursor,start);
+    inverse.push({start:after.length,original:replacement,replacement:original});
+    after+=replacement;
+    cursor=start+original.length;
+  }
+  if(!inverse.length)throw Error(changed);
+  return {after:after+text.slice(cursor),inverse,sorted};
+}
+
+// Resolve every range before the first write. The second read also catches
+// typing during a long Word search, including edits before a repeated sentence.
+export async function writeReviewRanges(context,snapshot,edits,readStories,track=false){
+  if(snapshot.scope!=='document')throw Error(changed);
+  const {sorted}=reviewPlan(snapshot.text,edits);
+  const fresh=await readStories(context);
+  if(fresh.text!==snapshot.text)throw Error(changed);
+  const writes=[];
+  for(const issue of sorted){
+    const source=(snapshot.stories??[{start:0,id:'body',text:snapshot.text}]).find(s=>
+      issue.start>=s.start&&issue.start+issue.original.length<=s.start+s.text.length);
+    const story=fresh.stories.find(s=>s.id===source?.id);
+    if(!story||story.start!==source.start||story.text!==source.text)throw Error(changed);
+    const sentence=await findRange(context,story.range,story,{...issue,start:issue.start-story.start});
+    for(const part of wordEditParts(issue.original,issue.replacement)){
+      const range=part.original===issue.original?sentence:
+        await findRange(context,sentence,{text:issue.original},part);
+      writes.push({range,part});
+    }
+  }
+  const apply=async()=>{
+    const current=await readStories(context);
+    if(current.text!==snapshot.text||current.stories.length!==fresh.stories.length||
+       current.stories.some((s,i)=>s.id!==fresh.stories[i].id||s.text!==fresh.stories[i].text))throw Error(changed);
+    for(let i=writes.length-1;i>=0;i--){
+      const {range,part}=writes[i];
+      if(!part.replacement){
+        if(!i)range.getRange('Start').select();
+        range.delete();
+      }else{
+        const inserted=range.insertText(part.replacement,part.where);
+        if(!i)inserted.select();
+      }
+    }
+    await context.sync();
+  };
+  return track?applyTrackedEdit(context,apply):apply();
 }
 
 export function wordDocument() {
@@ -220,7 +305,8 @@ export function wordDocument() {
     isWord: true,
     supportsFootnotes,
     supportsTrackedEdits,
-    annotations: office.context.requirements.isSetSupported('WordApi', '1.8') ? nativeAnnotations(edit) : null,
+    annotations: office.context.requirements.isSetSupported('WordApi', '1.7')
+      ? nativeAnnotations(edit,office.context.requirements.isSetSupported('WordApi','1.8')) : null,
     read(scope) {
       return word.run(context => readRange(context, rootFor(context, scope), scope));
     },
@@ -260,13 +346,24 @@ export function wordDocument() {
     locate(snapshot, issue) {
       return withTarget(snapshot, issue, range => range.select());
     },
-    replace(snapshot, issue, replacement, { track = false } = {}) {
+    replaceReview(snapshot,edits,{track=false}={}){
+      const readStories=snapshot.stories?reviewDocumentRanges:async context=>{
+        const range=rootFor(context,'document').load('text');
+        await context.sync();
+        return {text:range.text,stories:[{start:0,id:'body',text:range.text,range}]};
+      };
+      return edit(context=>writeReviewRanges(context,snapshot,edits,readStories,track&&supportsTrackedEdits));
+    },
+    replace(snapshot, issue, replacement, { track = false, selectChange = false } = {}) {
       return withTarget(snapshot, issue, (range, context) => {
         const change = async () => {
           if (replacement && snapshot.scope === 'selection' && /[\r\n]/.test(issue.original)) {
             await replaceSelectedParagraphText(context, range, issue.original, replacement);
           } else if (replacement === '') range.delete();
-          else range.insertText(replacement, 'Replace');
+          else {
+            const inserted=range.insertText(replacement, 'Replace');
+            if(selectChange)inserted.select();
+          }
         };
         return track && supportsTrackedEdits ? applyTrackedEdit(context, change) : change();
       });

@@ -3,6 +3,7 @@ import american from 'dictionary-en';
 import british from 'dictionary-en-gb';
 import { isActionableReview, localReview, matchCase, words } from '../public/analysis.js';
 import { RequestError, upstream } from './errors.js';
+import { isUnitSymbol, unitsPreserved } from './scientific-units.js';
 
 const dictionaries = { 'en-US': nspell(american), 'en-GB': nspell(british) };
 
@@ -40,7 +41,7 @@ export async function reviewText(text, preferences, languageToolUrl, limit = 150
     const word = token.text.replaceAll('’', "'");
     const lower = word.toLowerCase();
     if (!/^[a-z][a-z'-]{2,34}$/i.test(word) || !/[a-z]/.test(word) || /[A-Z]/.test(word.slice(1)) ||
-        accepted.has(lower) || localSpellingOffsets.has(token.index) || spell.correct(word) || spell.correct(lower)) continue;
+        isUnitSymbol(word) || accepted.has(lower) || localSpellingOffsets.has(token.index) || spell.correct(word) || spell.correct(lower)) continue;
     if (!spellingCache.has(lower)) spellingCache.set(lower, spell.suggest(lower).slice(0, 4));
     const options = spellingCache.get(lower).map(value => matchCase(word, value));
     if (!options.length) continue;
@@ -64,7 +65,8 @@ export async function reviewText(text, preferences, languageToolUrl, limit = 150
         const category = match.rule?.issueType === 'misspelling' ? 'Spelling' :
           ({ punctuation: 'Punctuation', style: 'Clarity', typography: 'Punctuation' }[match.rule?.issueType] ?? 'Grammar');
         if (category === 'Spelling' && accepted.has(original.toLowerCase())) continue;
-        const alternatives = (Array.isArray(match.replacements) ? match.replacements : []).slice(0, 4).map(item => item?.value);
+        const alternatives = (Array.isArray(match.replacements) ? match.replacements : []).slice(0, 4).map(item => item?.value)
+          .filter(value => typeof value === 'string' && unitsPreserved(original, value));
         const message = [match.message, match.shortMessage].find(value => typeof value === 'string' && value.trim());
         issues.push({ start: match.offset, original, category, alternatives, replacement: alternatives[0],
           message, source: 'LanguageTool', rule: match.rule?.id });

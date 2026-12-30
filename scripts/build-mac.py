@@ -121,20 +121,59 @@ def configuration(apple_silicon):
         verify_arm64(slices[ARM64])
     return package,archs,slices[ARM64] if apple_silicon else universal,guide
 
-def build(apple_silicon=False):
-    pkg,archs,launcher,guide=configuration(apple_silicon)
-    DIST.mkdir(exist_ok=True)
+def archive_writer(bundle,root):
     paths=set()
     def put(path,data,execute=False):
         if path in paths: return
-        if not path.startswith('Isogrammer-Mac/') or '..' in path.split('/'): raise ValueError(path)
+        if not path.startswith(root) or '..' in path.split('/'): raise ValueError(path)
         paths.add(path)
         z=zipfile.ZipInfo(path)
         z.create_system=3
         z.external_attr=(stat.S_IFREG | (0o755 if execute else 0o644)) << 16
         bundle.writestr(z,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=6)
+    return put
+
+def build_console():
+    """Portable local web editor with the original Node executable and no .app."""
+    DIST.mkdir(exist_ok=True)
+    root=f'Isogrammer-{version}-Mac-Web/'
+    pkg=DIST/f'Isogrammer-{version}-macOS-arm64-Web.zip'
+    exe,license=binary('arm64')
+    verify_arm64(exe)
+    command=root+'Isogrammer.command'
+    word_command=root+'Isogrammer Word.command'
+    runtime_path=root+'runtime/node'
+    entry='''#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+exec ./runtime/node ./app/scripts/mac-console.mjs --review
+'''
+    with zipfile.ZipFile(pkg,'w') as bundle:
+        put=archive_writer(bundle,root)
+        put(command,entry.encode('utf-8'),True)
+        put(word_command,entry.replace('--review','--word').encode('utf-8'),True)
+        put(root+'使用说明.txt',(ROOT/'macos/网页版说明.txt').read_bytes())
+        put(runtime_path,exe,True)
+        put(root+'runtime/LICENSE',license)
+        put(root+'app/scripts/mac-console.mjs',(ROOT/'scripts/mac-console.mjs').read_bytes())
+        put(root+'app/desktop/README.txt',b'Isogrammer for macOS\n')
+        add_client(put,root+'app/')
+    with zipfile.ZipFile(pkg) as archive:
+        if archive.testzip() or digest(archive.read(runtime_path))!=node['arm64'][1]:
+            raise ValueError('Invalid web archive or Node runtime')
+        for path in (command,word_command,runtime_path):
+            if archive.getinfo(path).external_attr>>16 & 0o111!=0o111:
+                raise ValueError('Missing executable permission for '+path)
+    checksum=digest(pkg.read_bytes())
+    pkg.with_suffix('.zip.sha256').write_text(checksum+'  '+pkg.name+'\n',encoding='ascii')
+    print(pkg.name,pkg.stat().st_size,'bytes',checksum)
+
+def build(apple_silicon=False):
+    pkg,archs,launcher,guide=configuration(apple_silicon)
+    DIST.mkdir(exist_ok=True)
 
     with zipfile.ZipFile(pkg,'w') as bundle:
+        put=archive_writer(bundle,'Isogrammer-Mac/')
         put('Isogrammer-Mac/安装说明.txt',guide)
         put(contents+'Info.plist',info())
         put(contents+'MacOS/Isogrammer',launcher,True)
@@ -177,6 +216,10 @@ def build(apple_silicon=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--apple-silicon',action='store_true',
+    targets=parser.add_mutually_exclusive_group()
+    targets.add_argument('--apple-silicon',action='store_true',
                         help='Include only the native arm64 launcher and Node.js runtime.')
-    build(parser.parse_args().apple_silicon)
+    targets.add_argument('--console',action='store_true',help='Build the standalone Apple Silicon web editor.')
+    args=parser.parse_args()
+    if args.console: build_console()
+    else: build(args.apple_silicon)

@@ -41,7 +41,12 @@ with TemporaryDirectory() as tmp:
         assert api('desktop',{'action':'translate','text':'adsorption'})['result']=='吸附'
         assert api('desktop',{'action':'polish','live':True,'text':'We was ready.'})['result']=='We were ready.'
         with urllib.request.urlopen(origin+'/manuscript.html',timeout=5) as page:
-            assert '全文润色' in page.read().decode()
+            assert '化学与化工 · 审稿模式' in page.read().decode()
+        with urllib.request.urlopen(origin+'/index.html',timeout=5) as page:
+            pane=page.read().decode()
+            assert version in pane and 'word-apply' in pane and 'word-undo' in pane
+        with urllib.request.urlopen(origin+'/referee.js',timeout=5) as page:
+            assert 'refereeNotes' in page.read().decode()
         print('Verified native launcher, local Node service, dictionary, live grammar and manuscript page')
     finally:
         if worker.poll() is None:
@@ -55,3 +60,27 @@ with TemporaryDirectory() as tmp:
         raise RuntimeError('The resource seal did not protect the bundled page')
     print('Resource modification rejected as expected')
 print('Final archive SHA-256',hashlib.sha256(archive.read_bytes()).hexdigest())
+
+web=DIST/f'Isogrammer-{version}-macOS-arm64-Web.zip'
+with TemporaryDirectory() as tmp:
+    subprocess.run(['ditto','-x','-k',web,tmp],check=True)
+    base=Path(tmp)/f'Isogrammer-{version}-Mac-Web'
+    node=base/'runtime/node'
+    subprocess.run(['codesign','--verify','--strict',node],check=True)
+    for command,path,marker in [('Isogrammer.command','/manuscript.html','试用示例'),
+                                ('Isogrammer Word.command','/','word-setup')]:
+        worker=subprocess.Popen([base/command],cwd=tmp,stdout=subprocess.PIPE,text=True)
+        try:
+            # The launcher reports its own loopback port, including when 32167 is busy.
+            url=worker.stdout.readline().strip().split()[-1]
+            assert url.startswith('http://127.0.0.1:') and url.endswith('/')
+            origin=url.rstrip('/')
+            assert api('mac/status')['version']==version
+            with urllib.request.urlopen(origin+path,timeout=5) as page:
+                assert marker in page.read().decode()
+            print('Verified Apple Silicon web launcher',command)
+        finally:
+            if worker.poll() is None:
+                worker.terminate()
+                worker.wait(timeout=10)
+print('Web archive SHA-256',hashlib.sha256(web.read_bytes()).hexdigest())

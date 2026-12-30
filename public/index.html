@@ -74,8 +74,8 @@ The SI file is very difficult to follow. Table S12 lists the MWCO of each membra
 
       <section id="panel-review" role="tabpanel" aria-labelledby="tab-review" tabindex="0">
         <div class="hero">
-          <h1 data-zh="校对论文">Review your manuscript</h1>
-          <p data-zh="查看化学与化学工程论文的编辑建议。">Editing suggestions for chemistry and chemical engineering.</p>
+          <h1 data-zh="化学与化工论文审阅">Chemistry manuscript review</h1>
+          <p id="review-engine"></p>
           <div class="metrics" aria-label="Writing statistics" data-zh-aria-label="写作统计">
             <div><strong id="words">0</strong><span data-zh="单词数">Words</span></div>
             <div><strong id="sentences">0</strong><span data-zh="句子数">Sentences</span></div>
@@ -92,6 +92,7 @@ The SI file is very difficult to follow. Table S12 lists the MWCO of each membra
         <label id="inline-label" class="check-label" hidden><input id="inline-annotations" type="checkbox" checked> <span data-zh="在 Word 中用下划线标记建议">Underline suggestions in Word</span></label>
         <label id="tracked-edits-label" class="check-label" hidden><input id="tracked-edits" type="checkbox"> <span data-zh="将应用的修改保留为 Word 修订">Keep applied edits as Word tracked changes</span></label>
         <p id="inline-status" class="hint" role="status" hidden></p>
+        <p id="word-mark-state" class="hint" role="status" hidden></p>
         <p id="ai-review-status" class="hint"></p>
         <label id="auto-model-label" class="check-label" hidden><input type="checkbox" id="auto-model" checked> <span data-zh="实时逐句润色">Live sentence polish</span></label>
         <button id="cancel-model" class="text-button" hidden data-zh="停止润色">Stop polishing</button>
@@ -112,7 +113,13 @@ The SI file is very difficult to follow. Table S12 lists the MWCO of each membra
         <div id="review-insight" class="insight" hidden></div>
         <details id="marked-preview" class="section-card" hidden><summary data-zh="带标记的正文预览">Annotated text preview</summary><div id="marked-excerpt" class="marked-excerpt form-inner"></div><div id="marked-suggestion" class="stack" hidden></div></details>
         <div class="result-header"><h2 id="review-title" data-zh="建议">Suggestions</h2><label class="sr-only" for="review-filter" data-zh="筛选建议">Filter suggestions</label><select id="review-filter"><option value="all" data-zh="全部类别">All categories</option></select></div>
-        <div id="suggestion-navigation" class="review-navigation" hidden><button id="previous-suggestion" class="secondary" type="button" aria-label="Previous suggestion" data-zh-aria-label="上一条建议">←</button><span id="suggestion-position" aria-live="polite"></span><button id="next-suggestion" class="secondary" type="button" aria-label="Next suggestion" data-zh-aria-label="下一条建议">→</button></div>
+        <div class="review-dock">
+          <div id="suggestion-navigation" class="review-navigation" hidden><button id="previous-suggestion" class="secondary" type="button" aria-label="Previous suggestion" data-zh-aria-label="上一条建议">←</button><span id="suggestion-position" aria-live="polite"></span><button id="next-suggestion" class="secondary" type="button" aria-label="Next suggestion" data-zh-aria-label="下一条建议">→</button></div>
+          <div id="word-actions" class="button-row" hidden>
+            <button id="word-apply" class="secondary" type="button"></button>
+            <button id="word-undo" class="text-button" type="button" data-zh="还原上次文本">Restore last text</button>
+          </div>
+        </div>
         <div id="review-results" class="stack"><p class="empty" data-zh="检查全文或在 Word 中选择一段文字以获取建议。">Check a document or select a passage in Word to get suggestions.</p></div>
       </section>
 

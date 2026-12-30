@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>全文润色 · Isogrammer</title>
+  <title>论文审阅 · Isogrammer</title>
   <link rel="icon" href="/assets/icon-32.png">
   <link rel="stylesheet" href="/manuscript.css">
   <script type="module" src="/manuscript.js"></script>
@@ -16,39 +16,46 @@
   </header>
   <main>
     <div class="bar">
-      <h1>全文润色</h1>
+      <h1>论文审阅</h1>
+      <button id="sample">试用示例</button>
       <button id="undo" disabled>撤销采纳</button>
       <button id="copy" disabled>复制正文</button>
     </div>
     <div class="paper">
       <div class="controls">
         <select id="mode" aria-label="润色模式">
-          <option value="academic">学术润色</option><option value="general">日常英文</option>
+          <option value="academic">化学与化工 · 审稿模式</option><option value="general">日常英文</option>
           <option value="concise">精简表达</option><option value="rewrite">调整句式</option>
         </select>
         <select id="dialect" aria-label="英语偏好"><option value="en-GB">英式英语</option><option value="en-US">美式英语</option></select>
         <label title="每批正文前后各取最多 500 个字符作为参考"><input type="checkbox" id="context" checked>参考上下文</label>
-        <label><input type="checkbox" id="live" disabled>实时润色</label>
+        <label><input type="checkbox" id="live" checked disabled>自动审阅</label>
         <div class="actions">
           <button id="stop" hidden>停止</button>
           <button id="rewrite" disabled>句子改写</button>
-          <button id="review" class="primary" disabled>润色全文</button>
+          <button id="review" class="primary" disabled>全文润色</button>
         </div>
       </div>
       <div class="columns">
         <section>
-          <textarea id="draft" lang="en" aria-label="英文正文" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在这里粘贴论文或输入英文。&#10;&#10;点“润色全文”逐句审阅，或把光标放进一句话，点“句子改写”。"></textarea>
+          <div class="editor" lang="en">
+            <div id="ink" aria-hidden="true"></div>
+            <textarea id="draft" aria-label="英文正文" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="粘贴英文论文，停笔后自动检查。&#10;&#10;点击红色标记查看改稿，橙色标记提示需要核实的科学问题。"></textarea>
+          </div>
           <div class="foot"><span id="count">0 词</span><span id="length">0 / 60,000 字符</span></div>
         </section>
         <aside>
-          <div class="bar"><h2 id="summary">修改建议</h2><button id="all" disabled>采纳全部</button></div>
+          <div class="bar"><h2 id="summary">审阅意见</h2><button id="all" disabled>采纳全部改稿</button></div>
+          <div class="navigation"><button id="previous" aria-label="上一条" title="上一条">↑</button>
+            <span id="position" aria-live="polite">0 / 0</span><button id="next" aria-label="下一条" title="下一条">↓</button>
+            <select id="filter" aria-label="筛选意见"><option value="all">全部</option><option value="edit">可修改</option><option value="note">待核实</option></select></div>
           <div id="progress" role="status"></div>
           <progress hidden aria-label="已检查句数"></progress>
           <div id="suggestions"></div>
         </aside>
       </div>
     </div>
-    <p class="hint">仅处理英文纯文本。全文润色按章节分批，跳过已识别的标题和参考文献。实时润色在停笔后检查当前句。修改只在采纳后写入左侧正文，关闭页面前请复制保存。</p>
+    <p class="hint"><span class="red-key">语言修改</span> 可逐条或批量采纳。<span class="amber-key">作者核实</span> 仅供检查，需自行核对实验依据。正文仅在本页编辑，关闭前请复制保存。</p>
   </main>
 </body>
 </html>

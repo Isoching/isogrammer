@@ -106,6 +106,23 @@ button.full { margin-top: 12px; }
 .suggestion.active-suggestion { border-color: #6551a6; box-shadow: 0 0 0 1px #6551a630; }
 .review-navigation { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--muted); font-size: 11px; }
 .review-navigation button { min-height: 25px; padding: 1px 7px; }
+.review-dock { position:sticky; top:39px; z-index:2; background:var(--sheet); padding:4px 0; }
+.review-dock .review-navigation { margin:0; justify-content:space-between; }
+#word-actions { justify-content:space-between; gap:4px; padding:4px 0; }
+#word-actions button { min-height:27px; font-size:12px; padding:3px 7px; }
+#word-mark-state { color:#5a4468; line-height:1.5; }
+#review-engine { font-size:12px; overflow-wrap:anywhere; }
+#marked-excerpt { max-height:27vh; overflow-y:auto; }
+.suggestion { scroll-margin-top:135px; }
+.word-review .hero { padding:9px 12px; }
+.word-review .hero h1 { font-size:16px; }
+.word-review .hero p { margin-top:3px; }
+.word-review .hero .metrics { display:none; }
+.word-review .review-comparison[open] .change { background:#f8f6fc; }
+.word-review .review-comparison del { background:#ffe8ec; color:#ae253c; }
+.word-review .review-comparison ins { background:#e0f8ee; color:#106245; }
+.word-review .inline-mark { background:#ffedf1; text-decoration:underline wavy #cf3046; }
+.word-review .inline-mark.author-check { background:#fae6f7; text-decoration:underline dotted #96297b; }
 .settings-groups { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px 8px; display: grid; gap: 6px; }
 .settings-groups legend { font-size: 12px; font-weight: 650; }
 .suggestion-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
@@ -124,6 +141,9 @@ button.full { margin-top: 12px; }
 .inline-mark { background: transparent; color: inherit; border: 0; border-radius: 3px; min-height: 0; padding: 0; margin: 0; font: inherit; white-space: pre-wrap; display: inline; text-decoration: underline 2px #4b6aa9; text-underline-offset: 3px; }
 .inline-mark.spelling, .inline-mark.grammar, .inline-mark.punctuation { text-decoration-color: #a23e58; }
 .inline-mark.terminology { text-decoration-color: #33755f; }
+.inline-mark.sentence-polish,.inline-mark.author-check,.inline-mark.clarity,.inline-mark.fluency{ text-decoration-color:#c83045; }
+.author-excerpt{border-left:3px solid #bf3251;padding-left:9px}
+.tag.author-check{color:#973443;background:#ffedf0}
 .inline-mark:hover, .inline-mark:focus-visible { background: #eae4f8; }
 .review-variant { font-size: 11px; }
 .review-comparison { margin: 0; }

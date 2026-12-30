@@ -10,9 +10,13 @@ export function annotationGroups(bodyText, paragraphs, snapshot, issues, limit =
       (snapshot.scope === 'document' && bodyText !== snapshot.text)) return [];
 
   const groups = [];
-  const eligible = issues.filter(issue => isActionableReview(issue) && Number.isInteger(issue.start) && issue.start >= 0 &&
+  const eligible = issues.filter(issue => (isActionableReview(issue)||issue.note&&issue.original&&issue.message) && Number.isInteger(issue.start) && issue.start >= 0 &&
     snapshot.text.slice(issue.start, issue.start + issue.original.length) === issue.original)
-    .sort((a, b) => a.start - b.start || a.original.length - b.original.length);
+    .map(issue=>{
+      const {start,end}=issue.mark??{};
+      const mark=Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=issue.start&&end>start&&end<=issue.start+issue.original.length;
+      return {issue,start:mark?start:issue.start,length:mark?end-start:issue.original.length};
+    }).sort((a,b)=>a.start-b.start||a.length-b.length);
   let cursor = 0;
   let issueIndex = 0;
   let count = 0;
@@ -27,14 +31,16 @@ export function annotationGroups(bodyText, paragraphs, snapshot, issues, limit =
     const proposals = [];
     let previousEnd = start;
     while (issueIndex < eligible.length && count < limit) {
-      const issue = eligible[issueIndex];
-      const markStart = issue.start + offset;
+      const {issue,start:from,length}=eligible[issueIndex];
+      const markStart = from + offset;
       if (markStart >= cursor) break;
       issueIndex++;
-      const end = markStart + issue.original.length;
+      const end = markStart + length;
       if (markStart < previousEnd || end > cursor) continue;
-      const suggestions = reviewReplacements(issue).filter(value => value.trim() && value.length <= 240).slice(0, 3);
-      const critique = { colorScheme: markColors[issue.category] ?? 'Blue', start: markStart - start, length: issue.original.length };
+      // A sentence-sized replacement must never be inserted into just the marked word.
+      const suggestions = issue.note||length!==issue.original.length?[]:
+        reviewReplacements(issue).filter(value => value.trim() && value.length <= 240).slice(0, 3);
+      const critique = { colorScheme: issue.note?'Berry':issue.mark?'Red':markColors[issue.category] ?? 'Blue', start: markStart - start, length };
       if (allowPopupActions && suggestions.length) critique.popupOptions = { brandingTextResourceId: 'Open.Label', titleResourceId: 'Group.Label',
         subtitleResourceId: 'Open.Description', suggestions };
       proposals.push({ issue, critique, suggestions });
@@ -46,7 +52,7 @@ export function annotationGroups(bodyText, paragraphs, snapshot, issues, limit =
   return groups;
 }
 
-export function nativeAnnotations(edit) {
+export function nativeAnnotations(edit, supportsPopup = true) {
   const known = new Map();
   let callbacks = {};
   let listeners;
@@ -76,7 +82,8 @@ export function nativeAnnotations(edit) {
       }
     };
     const registrations = [document.onAnnotationClicked.add(event => focus(event, true)), document.onAnnotationHovered.add(event => focus(event, false)),
-      document.onAnnotationPopupAction.add(popup), document.onAnnotationRemoved.add(removed)];
+      document.onAnnotationRemoved.add(removed)];
+    if(supportsPopup)registrations.push(document.onAnnotationPopupAction.add(popup));
     await context.sync();
     listeners = registrations;
   }
@@ -107,7 +114,7 @@ export function nativeAnnotations(edit) {
           known.clear();
         }
         if (!snapshot || !issues.length || revision !== request || !isCurrent()) return 0;
-        const groups = annotationGroups(body.text, paragraphs.items, snapshot, issues, maximumMarks, allowPopupActions);
+        const groups = annotationGroups(body.text, paragraphs.items, snapshot, issues, maximumMarks, supportsPopup && allowPopupActions);
         if (!groups.length) return 0;
         const originalText = body.text;
         await register(context);

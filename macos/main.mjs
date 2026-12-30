@@ -100,6 +100,12 @@ export async function startMac({home=homedir(),port=32167,wordPort=3000,open=lau
       remote.disconnect();
       return json(200,{});
     }
+    if(path==='/api/mac/manuscript'){
+      const data=await readPayload(req,32000);
+      if(typeof data?.text!=='string'||!data.text.trim()||data.text.length>4000)return json(400,{error:'请检查原文长度。'});
+      const id=saveSelection({text:data.text,action:'document'});
+      return json(200,{id});
+    }
     if(path==='/api/mac/selection') {
       const id=req.headers['x-selection-id'];
       const selection=selections.get(id);
@@ -129,19 +135,25 @@ export async function startMac({home=homedir(),port=32167,wordPort=3000,open=lau
   origin='http://'+host+':'+port;
   use({});
   await Promise.all([models.refresh(),word(false).catch(()=>{})]);
+  function saveSelection(item){
+    const id=randomBytes(24).toString('hex');
+    if (selections.size>=8)selections.delete(selections.keys().next().value);
+    selections.set(id,item);
+    setTimeout(()=>selections.delete(id),45000).unref();
+    return id;
+  }
   function command(line) {
     if (line==='desk') open(origin+'/');
+    if (line==='academic') open(origin+'/#academic');
     if (line==='pdf') open(origin+'/pdf');
     if (line==='panel') open(origin+'/manuscript.html');
+    if (line==='word') open(origin+'/#word');
     const match=/^(selection|polish|rewrite|document) (.+)$/.exec(line);
     if (match && match[2].length<=330000) {
       const [,kind,encoded]=match;
       const text=Buffer.from(encoded,'base64').toString('utf8');
       if (!text.trim() || text.length>(kind==='document'?60000:4000)) return;
-      const id=randomBytes(24).toString('hex');
-      if (selections.size>=8) selections.delete(selections.keys().next().value);
-      selections.set(id,kind==='selection'?{text}:{text,action:kind});
-      setTimeout(()=>selections.delete(id),45000).unref();
+      const id=saveSelection(kind==='selection'?{text}:{text,action:kind});
       open(origin+(kind==='document'?'/manuscript.html#':'/#')+id);
     }
   }

@@ -31,6 +31,7 @@ const staticFiles = new Map([
   ['/word-annotations.js', 'word-annotations.js'], ['/selection-tools.js', 'selection-tools.js'], ['/sentence-review.js', 'sentence-review.js'],
   ['/citations-ui.js', 'citations-ui.js'], ['/ui.js', 'ui.js'], ['/office-init.js', 'office-init.js'], ['/review-diff.js', 'review-diff.js'],
   ['/manuscript-checks.js', 'manuscript-checks.js'], ['/manuscript-engine.js', 'manuscript-engine.js'],
+  ['/referee.js', 'referee.js'],
   ['/manuscript.html', 'manuscript.html'], ['/manuscript.js', 'manuscript.js'], ['/manuscript.css', 'manuscript.css'],
   ['/tense-check.js', 'tense-check.js'],
   ['/translation.js', 'translation.js'], ['/translation-terms.js', 'translation-terms.js'],
@@ -138,7 +139,7 @@ export function createHandlers(config, store, corpus = openAcademicCorpus()) {
     if (method === 'GET' && pathname === '/api/status') {
       return json(response, 200, { ...release.info(), ai: Boolean(academicProvider), detection: originality.detectionAvailable,
         plagiarism: originality.plagiarismAvailable, sandbox: originality.sandbox, languageTool: Boolean(config.languageTool),
-        academicProvider, corpus: corpus.counts, usage: store.usage() });
+        academicProvider, localModel:config.ollamaModel || undefined, corpus: corpus.counts, usage: store.usage() });
     }
     const scan = pathname.match(/^\/api\/plagiarism\/([a-f0-9-]{36})$/);
     if (scan && method === 'GET') return json(response, 200, originality.status(scan[1]));
@@ -207,6 +208,7 @@ export function createHandlers(config, store, corpus = openAcademicCorpus()) {
         const cancel = new AbortController();
         response.once('close', () => cancel.abort());
         const result = await reviewSentenceBatch({ text, mode: data.mode, section: data.section, signal: cancel.signal,
+          reviewer:data.reviewer===true && academicProvider==='Ollama',
           context: academicProvider === 'Ollama' || data.allowCloudContext === true ? data.context : undefined,
           preferences: preferences(data.preferences), corpus, provider: academicProvider,
           respond: payload => respond(payload, { signal: cancel.signal }) });
@@ -229,7 +231,7 @@ export function createHandlers(config, store, corpus = openAcademicCorpus()) {
         if (data.automaticTranslation === true && (!translating || academicProvider !== 'Ollama')) {
           throw new RequestError(403, 'Automatic translation runs locally only.');
         }
-        const models = passageModels(response, translating, data.quick === true);
+        const models = passageModels(response, translating, data.quick === true && data.mode !== 'academic');
         const result = await editPassage({ text, mode: data.mode, count: data.count, preferences: preferences(data.preferences),
           depth: data.depth, context: academicProvider === 'Ollama' || data.allowCloudContext === true ? data.context : undefined,
           corpus, refinement: data.refinement, previous: data.previous, learned: data.learned,

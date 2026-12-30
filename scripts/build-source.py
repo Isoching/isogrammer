@@ -12,7 +12,7 @@ def collect():
       'browser/manifest.json','browser/*.js','data/academic-corpus.json',
       'data/research-articles.json','data/research-language.json',
       'desktop/*.cs','desktop/service.mjs','macos/*.mjs','macos/desk.js','macos/desk.html',
-      'macos/desk.css','macos/Launcher.m','macos/*.h','macos/安装说明.txt',
+      'macos/desk.css','macos/Launcher.m','macos/*.h','macos/安装说明.txt','macos/网页版说明.txt',
       'public/*.css','public/*.html','public/*.js','public/assets/icon-*.png',
       'remote/*.mjs','remote/desk.html','remote/desk.css','remote/desk.js',
       'scripts/*.ps1','scripts/*.sh','scripts/*.mjs','scripts/*.py',
@@ -68,7 +68,7 @@ def export():
     checks=[]
     mac='macOS-Apple-Silicon-arm64.zip'
     if not (DIST/(prefix+'-'+mac)).is_file():mac='macOS-universal.zip'
-    for name in ['Windows-x64.exe',mac,'source.zip']:
+    for name in ['Windows-x64.exe',mac,'macOS-arm64-Web.zip','source.zip']:
         path=DIST/(prefix+'-'+name)
         if not path.exists():continue
         line=hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.name+'\n'

@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { diagnosePassage, rankEdits } from '../public/edit-intelligence.js';
 
+test('academic prose distinguishes indirect causal wording from a plain observation',()=>{
+  assert.match(diagnosePassage('Cooling led to a reduction in energy use.','academic').goal,/direct verb for the effect/);
+  assert.deepEqual(diagnosePassage('Energy use decreased during cooling.','academic').issues,[]);
+});
+
 test('diagnosis distinguishes clean prose from comparative, causal and ambiguous claims', () => {
   const clean = diagnosePassage('We rinsed the samples.', 'academic', { section: 'methods' });
   assert.deepEqual(clean.issues, []);

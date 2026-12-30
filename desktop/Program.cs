@@ -11,7 +11,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using System.Windows.Controls;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.4.0")]
 [assembly: AssemblyProduct("Isogrammer Desktop")]
 
 namespace Isogrammer {

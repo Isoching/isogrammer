@@ -1,8 +1,9 @@
 import { compareSources, filterSuggestions, reviewReplacements, translationDirection, words, writingStats } from './analysis.js';
 import { initCitations } from './citations-ui.js';
-import { connectDocument } from './document.js';
+import { connectDocument, reviewPlan, wordEditParts } from './document.js';
 import { readCounts, resetCounts } from './edit-preferences.js';
 import { inspectConsistency, inspectSubmission } from './manuscript-checks.js';
+import { refereeNotes, spansFor, rebaseQuestions, markSegments, academicVerbs, editableProse, inProse, preservesReviewTerms } from './referee.js';
 import { remainingSuggestions, wordDiff } from './review-diff.js';
 import { initSelectionTools } from './selection-tools.js';
 import { initUpdates } from './updates.js';
@@ -41,6 +42,7 @@ let documentHost;
 let currentScan;
 let originalityVersion = 0;
 let currentSuggestion;
+let lastWordEdit;
 let tenseCheck;
 let visibleSuggestions = [];
 let markRevision = 0;
@@ -90,6 +92,10 @@ function setUsage(usage) {
 }
 
 function applyCapabilities() {
+  const version=document.querySelector('meta[name="isogrammer-version"]').content;
+  const engine=capabilities.remote?label('Windows host','Windows 主机'):
+    capabilities.localModel||capabilities.academicProvider||label('Local rules','本地规则');
+  setCopy($('review-engine'),label('v'+version+' · '+translate(engine,'en'),'v'+version+' · '+translate(engine,'zh-CN')));
   document.querySelectorAll('[data-ai]').forEach(control => { control.disabled = !capabilities.ai; });
   updateReviewControls();
   if (capabilities.corpus) {
@@ -364,6 +370,7 @@ function chosenReviewChange(issue, replacement) {
 }
 
 function issueExplanation(issue, replacement) {
+  if(issue.note)return label(issue.english||issue.message,issue.message);
   const { messages } = chosenReviewChange(issue, replacement);
   return label(messages.join(' '), messages.map(part => translate(wording(part), 'zh-CN')).join(' '));
 }
@@ -371,6 +378,22 @@ function issueExplanation(issue, replacement) {
 function markStatus(text = '') {
   setCopy($('inline-status'), text);
   $('inline-status').hidden = !text;
+}
+
+function markMode(mode){
+  const state=$('word-mark-state');
+  state.hidden=!documentHost?.isWord;
+  if(state.hidden)return;
+  const fallback=mode==='preview';
+  const off=mode==='off';
+  setCopy(state,off?label('Word underlines are off.','Word 正文标记已关闭。'):
+    fallback?label('Using the pane preview. Native marks require a supported Microsoft 365 Word subscription. Locate still selects text in Word.',
+      '当前使用侧栏标红。正文下划线需要支持此功能的 Microsoft 365 订阅版 Word。点“定位”仍可选中原文。'):
+    mode==='active'?label('Red for language edits, berry for author checks. Click a mark to review it.',
+      '红色为语言修改，紫红色为待核实问题。点击正文标记查看意见。'):
+      label('Word supports annotations. Waiting for a mark to be confirmed.','已检测到 Word 标记接口，等待正文标记结果。'));
+  $('marked-preview').hidden=!fallback;
+  if(fallback&&!$('marked-preview').open)$('marked-preview').open=true;
 }
 
 function queueMarks() {
@@ -381,22 +404,29 @@ function queueMarks() {
   const snapshot = enabled ? review?.snapshot : null;
   const main = snapshot?.stories?.[0];
   const markable = main ? visibleSuggestions.filter(issue => issue.start + issue.original.length <= main.text.length) : visibleSuggestions;
-  const index = markable.findIndex(issue => currentIssueKey(issue) === currentSuggestion);
+  const ranges=modePicker.value==='academic'?markable.flatMap(i=>spansFor(i).map(mark=>({...i,mark}))):markable;
+  const index = ranges.findIndex(issue => currentIssueKey(issue) === currentSuggestion);
   const first = Math.max(0, Math.floor(index / 100)) * 100;
-  const issues = snapshot ? markable.slice(first, first + 100) : [];
+  const issues = snapshot ? ranges.slice(first, first + 100) : [];
+  if(!enabled)markMode('off');
   markTimer = setTimeout(async () => {
     try {
       const tracked = $('tracked-edits').checked;
       const count = await documentHost.annotations.update(snapshot, issues, () => revision === markRevision, !tracked);
+      if(revision!==markRevision)return;
+      if(enabled&&issues.length){
+        markMode(count?'active':'preview');
+        if(!count)renderMarkedPreview();
+      }
       if (revision === markRevision) markStatus(count ? (review?.snapshot.scope === 'document' ?
-        label(`${count} marked in Word. Choose Locate or Confirm change in the list.`, `已在 Word 中标记 ${count} 处。可在列表中选择“定位”或“确认修改”。`) :
+        label(`${count} marked in Word. Use Locate or Apply change in the pane.`, `已在 Word 中标记 ${count} 处。可在侧栏选择“定位”或“一键修改”。`) :
         tracked ? label('Apply a suggestion from the pane to keep a revision.', '请在侧栏应用建议，以保留 Word 修订。') :
           label('Click an underline in Word to see the reason and confirm the change in the pane.', '点击 Word 中的下划线，可在侧栏查看修改原因并确认。')) : '');
     } catch (error) {
       if (revision === markRevision) {
         console.warn('Word inline annotations unavailable:', error?.code ?? error?.name ?? 'Error');
         markStatus(label('Word could not display inline marks. Use Locate to select a passage.', 'Word 无法显示行内标记。可用“定位”选中文字。'));
-        $('marked-preview').hidden = false;
+        markMode(enabled?'preview':'off');
         renderMarkedPreview();
       }
     }
@@ -413,21 +443,26 @@ function renderMarkedPreview() {
   if (!review) return;
   const snapshot = review.snapshot;
   let cursor = 0;
-  for (const issue of visibleSuggestions) {
-    if (issue.start < cursor || !issue.original || snapshot.text.slice(issue.start, issue.start + issue.original.length) !== issue.original) continue;
-    host.append(document.createTextNode(snapshot.text.slice(cursor, issue.start)));
+  const ranges=modePicker.value==='academic'?markSegments(visibleSuggestions):
+    visibleSuggestions.map(item=>({item,start:item.start,end:item.start+item.original.length}));
+  for (const {item:issue,start,end} of ranges) {
+    if (start < cursor || !issue.original || snapshot.text.slice(issue.start, issue.start + issue.original.length) !== issue.original) continue;
+    host.append(document.createTextNode(snapshot.text.slice(cursor, start)));
     const show = () => {
       const card = resultCard(wording(issue.category));
       card.append(reviewEditor(snapshot, issue).editor);
       cardHost.replaceChildren(card);
       cardHost.hidden = false;
     };
-    const mark = button(issue.original, `inline-mark ${issue.category.toLowerCase().replaceAll(' ', '-')}`, show);
+    const mark = button(snapshot.text.slice(start,end), `inline-mark ${issue.category.toLowerCase().replaceAll(' ', '-')}`, () => {
+      show();
+      if(canLocate(snapshot,issue))void locateIssue(snapshot,issue).catch(error=>message(error.message,true));
+    });
     setCopy(mark, issueExplanation(issue, reviewReplacements(issue)[0]), 'title');
     mark.addEventListener('pointerenter', show);
     mark.addEventListener('focus', show);
     host.append(mark);
-    cursor = issue.start + issue.original.length;
+    cursor = end;
   }
   host.append(document.createTextNode(snapshot.text.slice(cursor)));
 }
@@ -451,8 +486,11 @@ function canLocate(snapshot, issue) {
 }
 
 async function locateIssue(snapshot, issue) {
-  selectionTools?.skipReviewSelection(issue);
-  await documentHost.locate(snapshot, issue);
+  const span=modePicker.value==='academic'?spansFor(issue)[0]:null;
+  const target=span && snapshot.text.slice(issue.start,issue.start+issue.original.length)===issue.original
+    ? {start:span.start,original:snapshot.text.slice(span.start,span.end)}:issue;
+  selectionTools?.skipReviewSelection(target);
+  await documentHost.locate(snapshot, target);
   focusSuggestion(issue, true);
   queueMarks();
 }
@@ -487,12 +525,23 @@ function showDiff(node, original, replacement) {
 function reviewEditor(snapshot, issue, onChange, confirm = applyReviewEdit) {
   const replacements = reviewReplacements(issue);
   const editor = el('div', 'stack');
+  if(issue.note){
+    const actions=el('div','button-row');
+    const title=label('Verify with the author', '作者核实 · '+issue.title);
+    editor.append(el('strong','caption',title),el('p','change author-excerpt',issue.original),
+      el('p','hint review-reason',issueExplanation(issue)),actions);
+    if(canLocate(snapshot,issue))actions.append(button(label('Locate','定位'),'secondary',event=>run(event.currentTarget,
+      ()=>locateIssue(snapshot,issue),label('Locating…','正在定位…'))));
+    onChange?.(issue);
+    return {editor,actions};
+  }
   const after = el('p', 'change review-replacement');
   const reason = el('p', 'hint review-reason');
   const diff = canLocate(snapshot, issue) ? button('', 'change locatable-change', () => {
     void locateIssue(snapshot, issue).catch(error => message(error.message, true));
   }) : el('p', 'change');
   const comparison = el('details', 'review-comparison');
+  comparison.open=!!documentHost?.isWord&&snapshot.scope==='document';
   const removeText = label('Delete the highlighted text', '删除标记的文字');
   comparison.append(el('summary', '', label('Show changes', '查看增删对比')), diff);
   editor.append(el('strong', 'caption', label('Proposed text', '建议改为')), after,
@@ -517,7 +566,7 @@ function reviewEditor(snapshot, issue, onChange, confirm = applyReviewEdit) {
   }
   update();
   const actions = el('div', 'button-row');
-  actions.append(button(label('Confirm change', '确认修改'), 'primary', event => run(event.currentTarget,
+  actions.append(button(label('Apply change', '一键修改'), 'primary', event => run(event.currentTarget,
     () => confirm(snapshot, issue, replacement), label('Applying…', '正在应用…'))));
   if (canLocate(snapshot, issue)) actions.append(button(label('Locate', '定位'), 'secondary', event => run(event.currentTarget,
     () => locateIssue(snapshot, issue), label('Locating…', '正在定位…'))));
@@ -525,7 +574,67 @@ function reviewEditor(snapshot, issue, onChange, confirm = applyReviewEdit) {
   return { editor, actions };
 }
 
+function wordChoices(){
+  if(!documentHost?.replaceReview||review?.snapshot.scope!=='document'||modePicker.value!=='academic')return [];
+  const checks=[...(review.authorNotes??[]),...(review.modelNotes??[])];
+  const changes=visibleSuggestions.filter(i=>!i.note&&i.replacement?.trim()&&i.rule==='sentence'&&
+    !checks.some(n=>n.start<i.start+i.original.length&&n.start+n.original.length>i.start));
+  return changes.map(i=>({...i,replacement:i.chosen??i.replacement}));
+}
+
+function wordControls(){
+  const count=wordChoices().length;
+  const canRestore=lastWordEdit&&lastWordEdit.after===review?.snapshot.text&&review?.snapshot.scope==='document';
+  $('word-actions').hidden=!count&&!canRestore;
+  $('word-apply').hidden=!count;
+  $('word-undo').hidden=!canRestore;
+  setCopy($('word-apply'),label('Apply language edits · '+count,'采纳语言修改 · '+count));
+}
+
+async function writeWordText(snapshot,changes,restore=false){
+  const plan=reviewPlan(snapshot.text,changes);
+  const first=plan.sorted[0];
+  const part=wordEditParts(first.original,first.replacement)[0];
+  if(part?.replacement)selectionTools?.skipReviewSelection({original:part.replacement});
+  await documentHost.replaceReview(snapshot,plan.sorted,{track:$('tracked-edits').checked});
+  lastWordEdit=restore?undefined:plan;
+}
+
+async function applyWordGroup(restore){
+  const snapshot=review?.snapshot;
+  if(!snapshot||pendingEdits||!documentHost?.replaceReview)return;
+  const edits=restore?(lastWordEdit?.after===snapshot.text?lastWordEdit.inverse:[]):wordChoices();
+  if(!edits.length)return;
+  const questions=review.modelNotes??[];
+  stopModel();pendingEdits++;
+  try{
+    await writeWordText(snapshot,edits,restore);
+    await record('Proofreading edit',edits.map(i=>i.replacement).join(' '));
+    const fresh=await readReviewDocument();
+    lastLiveText=fresh.text;
+    if(fresh.text!==reviewPlan(snapshot.text,edits).after)lastWordEdit=undefined;
+    const mode=modePicker.value,revision=reviewRevision;
+    const result=await documentRuleReview(fresh.text,mode,sectionPicker.value,true);
+    if(revision===reviewRevision&&scopePicker.value==='document'){
+      review={snapshot:fresh,units:reviewSentences(fresh.text),...result,modelNotes:rebaseQuestions(questions,edits,fresh.text)};
+      renderReview();updateTenseCheck(fresh,review.units);
+    }
+    message(restore?label('Text restored.','已还原上次修改的文本。'):
+      label(`Applied ${edits.length} language edits. Check the result in Word.`,`已应用 ${edits.length} 条语言修改，请在 Word 中核对。未采纳审稿提问。`));
+  }catch(e){lastLiveText=undefined;throw e;}
+  finally{pendingEdits--;}
+}
+for(const [id,restore] of [['word-apply',false],['word-undo',true]]){
+  const control=$(id);
+  control.onclick=async()=>{
+    await run(control,()=>applyWordGroup(restore),label('Updating Word…','正在更新 Word…'));
+    wordControls();
+    if(review?.snapshot&&lastLiveText===review.snapshot.text)queueAutomaticModel(review.snapshot,reviewRevision);
+  };
+}
+
 async function applyReviewEdit(snapshot, issue, replacement, appliedInWord = false) {
+  if(issue.note||pendingEdits)return;
   const activeReview = review;
   const revision = reviewRevision;
   let rebased;
@@ -541,7 +650,9 @@ async function applyReviewEdit(snapshot, issue, replacement, appliedInWord = fal
         previewChanged = true;
         return;
       }
-    } else await documentHost.replace(snapshot, issue, replacement, { track: $('tracked-edits').checked });
+    } else if(documentHost.replaceReview&&snapshot.scope==='document'&&replacement.trim()&&issue.rule==='sentence'){
+      await writeWordText(snapshot,[{...issue,replacement}]);
+    } else await documentHost.replace(snapshot, issue, replacement, { track: $('tracked-edits').checked, selectChange:snapshot.scope==='document' });
     const { source } = chosenReviewChange(issue, replacement);
     const action = source === 'Academic corpus' ? 'Academic edit' :
       ['AI', 'Ollama', 'OpenAI'].includes(source) ? 'AI edit' : 'Proofreading edit';
@@ -550,7 +661,8 @@ async function applyReviewEdit(snapshot, issue, replacement, appliedInWord = fal
       const fresh = await readReviewDocument();
       const expected = snapshot.text.slice(0, issue.start) + replacement + snapshot.text.slice(issue.start + issue.original.length);
       if (fresh.text === expected && reviewRevision === revision && review === activeReview) {
-        review = { ...activeReview, snapshot: fresh, units: reviewSentences(fresh.text), stats: undefined,
+        review = { ...activeReview, snapshot: fresh, units: reviewSentences(fresh.text), stats: undefined,authorNotes:undefined,prose:undefined,verbs:undefined,
+          modelNotes:rebaseQuestions(activeReview.modelNotes??[],[{...issue,replacement}],fresh.text),
           issues: remainingSuggestions(activeReview.issues, issue, replacement, fresh.text),
           modelIssues: remainingSuggestions(activeReview.modelIssues ?? [], issue, replacement, fresh.text) };
         rebased = fresh;
@@ -575,19 +687,39 @@ function renderReview() {
   const result = $('review-results');
   const filter = $('review-filter');
   const text = review?.snapshot.text ?? '';
-  const raw = filterSuggestions(text, [...(review?.issues ?? []), ...(review?.modelIssues ?? [])], profile)
+  const paper=review?.snapshot.scope==='document'&&modePicker.value==='academic';
+  const rules=paper?(review.issues??[]).filter(i=>!i.rule?.startsWith('academic-unit-')):(review?.issues??[]);
+  const verbs=paper?(review.verbs??=academicVerbs(text,profile.dialect)):[];
+  const raw = filterSuggestions(text, [...rules,...verbs,...(review?.modelIssues??[])], profile)
     .filter(issue => Number.isInteger(issue.start) && issue.start >= 0 && text.slice(issue.start, issue.start + issue.original.length) === issue.original);
-  const grouped = review?.snapshot.scope === 'document' ? groupSentenceSuggestions(text, raw, review.units) : raw;
+  const usable=paper?inProse(raw,review.prose??=editableProse(text,review.snapshot.stories)):raw;
+  let grouped = review?.snapshot.scope === 'document' ? groupSentenceSuggestions(text, usable, review.units) : raw;
+  if(paper){
+    grouped=grouped.flatMap(issue=>{
+      const changes=issue.changes.filter(c=>preservesReviewTerms(issue.original,c.replacement));
+      if(!changes.length)return [];
+      return [{...issue,...changes[0],changes,alternatives:changes.map(c=>c.replacement)}];
+    });
+    review.authorNotes??=refereeNotes(text,review.snapshot.stories);
+    const seen=new Set();
+    for(const note of [...review.authorNotes,...(review.modelNotes??[])]){
+      const id=note.start+'|'+note.original;
+      if(!note.note||seen.has(id)||text.slice(note.start,note.start+note.original.length)!==note.original)continue;
+      grouped.push(note);seen.add(id);
+    }
+    grouped.sort((a,b)=>a.start-b.start);
+  }
   const issues = grouped.filter(issue => !ignored.has(currentIssueKey(issue)));
   const current = filter.value;
   const categories = [...new Set(issues.flatMap(issue => issue.categories ?? [issue.category]))].sort();
   filter.replaceChildren(...['All categories', ...categories].map((category, index) => {
-    const option = el('option', '', wording(category));
+    const option = el('option', '', category==='Author check'?label('Author checks','待核实'):wording(category));
     option.value = index === 0 ? 'all' : category;
     return option;
   }));
   filter.value = categories.includes(current) ? current : 'all';
   visibleSuggestions = issues.filter(item => filter.value === 'all' || (item.categories ?? [item.category]).includes(filter.value));
+  wordControls();
   $('suggestion-navigation').hidden = !visibleSuggestions.length;
   queueMarks();
   renderMarkedPreview();
@@ -598,7 +730,7 @@ function renderReview() {
   setCopy($('minutes'), label(`${minutes} min`, `${minutes} 分钟`));
   const countLabel = issues.length;
   setCopy($('review-title'), review.units ?
-    label(`${countLabel} ${countLabel === 1 ? 'sentence' : 'sentences'} to review`, `${countLabel} 句待检查`) :
+    label(`${countLabel} to review`, `${countLabel} 条审阅意见`) :
     label(`${countLabel} ${countLabel === 1 ? 'suggestion' : 'suggestions'}`, `${countLabel} 条建议`));
   const insight = $('review-insight');
   const sections = review.sections?.length ? review.sections : [review.section].filter(Boolean);
@@ -626,9 +758,10 @@ function renderReview() {
       card.append(el('h3', 'sentence-label', label(`Sentence ${issue.sentenceNumber}${locationSuffix('en')}`,
         `第 ${issue.sentenceNumber} 句${locationSuffix('zh-CN')}`)));
     }
-    const { editor, actions } = reviewEditor(snapshot, issue, ({ category, source }) => {
+    const { editor, actions } = reviewEditor(snapshot, issue, ({ category, source, replacement }) => {
+      if(!issue.note)issue.chosen=replacement;
       categoryLabel.className = `tag ${category.toLowerCase().replaceAll(' ', '-')}`;
-      setCopy(categoryLabel, wording(category));
+      setCopy(categoryLabel, issue.note?label('Author check','待核实'):wording(category));
       setCopy(sourceLabel, wording(source));
     });
     card.append(heading, editor);
@@ -734,6 +867,7 @@ async function runAutomaticModel() {
     return !stale && !cancel.signal.aborted && currentModelJob(job);
   };
   const modelIssues = new Map((review.modelIssues ?? []).map(issue => [issue.start, issue]));
+  const modelNotes = new Map((review.modelNotes??[]).map(issue=>[issue.start,issue]));
   try {
     if (!total) { modelStatus(label('No body text to review.', '没有可润色的正文。')); return; }
     if (!await stillCurrent()) return;
@@ -745,7 +879,7 @@ async function runAutomaticModel() {
       const key = JSON.stringify([settingsKey, batch.text, batch.context]);
       let result = modelBatches.get(key);
       if (!result) {
-        result = await api('sentence-review', { text: batch.text, mode, section, preferences,
+        result = await api('sentence-review', { text: batch.text, mode, section, preferences,reviewer:mode==='academic',
           context: batch.context, allowCloudContext, expectedProvider: capabilities.academicProvider ?? null }, 375000, cancel.signal);
         if (result.reviewed === result.total) {
           modelBatches.set(key, result);
@@ -756,6 +890,9 @@ async function runAutomaticModel() {
       reviewed += result.reviewed;
       let changed = false;
       if (result.reviewed === result.total) {
+        for (const start of modelNotes.keys()) {
+          if(start>=batch.offset&&start<batch.offset+batch.text.length){modelNotes.delete(start);changed=true;}
+        }
         for (const start of modelIssues.keys()) {
           if (start >= batch.offset && start < batch.offset + batch.text.length) { modelIssues.delete(start); changed = true; }
         }
@@ -765,7 +902,12 @@ async function runAutomaticModel() {
         modelIssues.set(start, { ...issue, start });
         changed = true;
       }
-      if (changed) { review.modelIssues = [...modelIssues.values()]; renderReview(); }
+      for(const note of result.notes??[]){
+        if(!note.note||batch.text.slice(note.start,note.start+note.original.length)!==note.original)continue;
+        const start=batch.offset+note.start;
+        modelNotes.set(start,{...note,start});changed=true;
+      }
+      if (changed) { review.modelIssues = [...modelIssues.values()];review.modelNotes=[...modelNotes.values()]; renderReview(); }
       showProgress();
     }
     review.modelReviewed = reviewed === total;
@@ -1183,7 +1325,9 @@ try {
   setCopy($('host-status'), documentHost.isWord ? 'Word' : label('Preview', '预览'));
   $('host-status').classList.toggle('word', documentHost.isWord);
   $('preview').hidden = documentHost.isWord;
+  document.body.classList.toggle('word-review',!!documentHost.isWord);
   $('marked-preview').hidden = Boolean(documentHost.annotations);
+  if(documentHost.isWord)markMode(documentHost.annotations?'waiting':'preview');
   $('inline-label').hidden = !documentHost.annotations;
   $('tracked-edits-label').hidden = !documentHost.supportsTrackedEdits;
   if (documentHost.supportsTrackedEdits) {
@@ -1191,6 +1335,7 @@ try {
   }
   if (documentHost.annotations) {
     try { $('inline-annotations').checked = localStorage.getItem(inlineKey) !== 'false'; } catch { /* Keep inline annotations enabled. */ }
+    if(!$('inline-annotations').checked)markMode('off');
     documentHost.annotations.onAction({
       focus: (issue, clicked) => {
         if (clicked && activePanel !== 'review') switchPanel('review');
