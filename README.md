@@ -2,44 +2,54 @@
 
 英文论文润色、句子改写和中英互译。可在本机使用 Ollama，支持 Word 侧栏、跨应用选区、浏览器扩展和 PDF 阅读。
 
-## 下载安装包
+## 下载 v1.4.4 预发布版
 
-| 设备 | 直接下载 | GitHub 发布页 |
+| 平台 | 直接下载 | 打开方式 |
 | --- | --- | --- |
-| **Mac · M 系列芯片** | **[下载 Mac 1.4.1 安装修复版（ZIP，49.4 MB）](https://github.com/Isoching/isogrammer/releases/download/v1.4.1/Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip)** | [v1.4.1 安装说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.1) |
-| **Windows 10/11 · x64** | **[下载 Windows 1.4.0（EXE，44.8 MB）](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-Windows-x64.exe)** | [v1.4.0 安装说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.0) |
+| **Windows 10/11 · x64** | [Windows 1.4.4（EXE）](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-Windows-x64.exe) | 退出旧版后双击运行，从系统托盘打开写作助手或设置。 |
+| **Mac · Apple 芯片 · 网页版** | [Mac 本地网页版 1.4.4（ZIP）](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-macOS-arm64-Web.zip) | 解压后双击 `Isogrammer.command` 审阅论文，或双击 `Isogrammer Word.command` 配置 Word。请保持终端开启。 |
 
-在 GitHub 的 **Releases → Assets** 中，Mac 用户请选择 `Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip`。**Source code** 和 **Code → Download ZIP** 仅提供项目源码。
+[发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.4) · [SHA-256 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-SHA256SUMS.txt) · [安装与兼容性](RELEASE.md) · [源码包](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-source.zip) · [历史版本](https://github.com/Isoching/isogrammer/releases)
 
-[全部版本](https://github.com/Isoching/isogrammer/releases) · [Mac 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.1/Isogrammer-1.4.1-SHA256SUMS.txt) · [Windows 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.0/Isogrammer-1.4.0-SHA256SUMS.txt) · [安装与兼容性](RELEASE.md)
+**Mac 用户请注意**，1.4.4 网页版在本机运行，包含 Apple 芯片版 Node.js 和应用依赖。已验证运行时校验值、启动脚本语法和网页交互，尚未完成 macOS 上的启动验证。如需系统选区服务或原生浮窗，可使用[上一版 Mac 桌面应用 1.4.1](https://github.com/Isoching/isogrammer/releases/tag/v1.4.1)。请勿同时运行两个版本。
+
+Windows 和 Mac 包均自带运行时，Ollama 和模型需另行安装。Windows 包没有发布者签名，Mac 包没有 Developer ID 签名或 Apple 公证。请核对来源和校验值，遵守设备管理策略。若系统提示文件损坏，请停止运行。
+
+### 1.4.4 新功能
+
+- **Word 全文审阅**支持逐条或批量采纳语言修改。正文未继续编辑时，可还原上次采纳前的文本。支持行内标记的 Word 用红色提示语言问题、紫红色提示需作者核实的问题，其他版本可用侧栏预览和定位。
+- **化学与化工审稿模式**提示比较基准、实验条件、统计说明和结论强度等问题。批量采纳会跳过涉及待核实问题的句子。请结合原始数据确认科学判断。
+- **本地模型**优先使用 Qwen3 8B，兼容已安装的 Qwen2.5 7B。
 
 ### 在 Mac 上使用本地 AI
 
-**旧版提示“已损坏”时请点“取消”，改用上方 1.4.1 版。** 退出旧版后用新版替换“应用程序”中的 Isogrammer.app。已安装的 Ollama 和模型可以继续使用。
-
-1. 确认使用 Apple 芯片和 [macOS 14 或更新版本](https://docs.ollama.com/macos)。下载上方 Mac ZIP，双击解压，从 Isogrammer-Mac 文件夹将 **Isogrammer.app** 拖入“应用程序”。
-2. 打开 Isogrammer。首次未检测到模型时会显示设置。点击“安装官方 Ollama”，也可以直接[下载 Mac 版 Ollama](https://ollama.com/download/mac)。安装后打开 Ollama。
-3. 回到助手，点 **重新检测 → 学术润色 → 下载**。Qwen2.5 7B 约 4.7 GB，能同时处理英文润色和中英翻译。已装好该模型时会自动识别。
-4. 看到“本机模型已就绪”，关闭设置。选“学术论文”，输入 `The samples was heated to 25 °C.`，点击“学术润色”。长文请打开“全文润色”。无需 Windows 主机、配对码或 API 密钥。
+1. 退出旧版，完整解压上方 Mac 本地网页版。请保留所有文件的相对位置，详见[网页版说明](macos/网页版说明.txt)。
+2. 使用本地 AI 需要 [macOS 14 或更新版本](https://docs.ollama.com/macos)。安装并打开 [Mac 版 Ollama](https://ollama.com/download/mac)。
+3. 双击 `Isogrammer.command`，在论文审阅页点“模型设置 → 学术润色 → 下载”。Qwen3 8B 约 5.2 GB。已有的 Qwen2.5 7B 也可以继续使用。
+4. 打开“试用示例”检查审阅意见。网页关闭前请复制正文，按 Control+C 退出服务。若要配置 Word，可改用 `Isogrammer Word.command` 启动。
 
 ### Mac 源码启动方式
-
-若系统报告安装包“已损坏”，请停止打开该文件。无需更改全局安全设置。熟悉终端的用户也可以在独立目录运行已检查的项目源码，不依赖下载的 .app。
 
 安装 [Node.js 24 LTS](https://nodejs.org/) 和 [Ollama](https://ollama.com/download/mac)，在仓库的 Code 菜单下载源码 ZIP 并解压。打开终端，在解压后的项目根目录执行
 
 ```sh
 npm ci --ignore-scripts --omit=dev
-node scripts/mac-console.mjs
+node scripts/mac-console.mjs --review
 ```
 
-这会打开本机写作页面，提供 Ollama 润色、翻译和全文审阅。请保持终端开启，按 Control+C 退出。此启动方式不加载 Mac 系统服务或原生实时浮窗。
+这会打开论文审阅页。请保持终端开启，按 Control+C 退出。使用 `--academic` 可直接打开短文写作助手，使用 `--word` 可打开 Word 设置。此启动方式不加载 Mac 系统服务或原生实时浮窗。
+
+### 化学与化工审稿模式
+
+审阅问题参考 [Nature 公开的审稿报告指南](https://www.nature.com/nature/for-referees/how-to-write-a-report)，侧重结论与证据是否匹配、实验是否可复现、统计量与误差棒是否有说明。实现使用本地规则与模型推理，没有用期刊评审报告训练模型，也未经期刊认证。判断仍需作者或同行核实。
+
+在全文页点“试用示例”，或粘贴最多 60,000 字符的英文论文。红色波浪线对应语言改稿，橙色虚线对应需作者核实的内容。点击标记打开意见，点击“定位”或上下箭头跳转。可逐条修改、批量采纳语言改稿或撤销采纳。手动编辑会清空撤销历史。网页关闭前请复制正文保存。使用已配对主机时，模型自动审阅默认关闭。
+
+在 Word 侧栏选择“校对 → 全文 → 学术润色”。开启实时校对后可查看定位和修改建议。支持行内标记的 Word 版本会在正文内标记，其他版本可使用侧栏的“带标记的正文预览”。点击“一键修改”或“采纳语言修改”会写入打开的文档，建议先保存副本并启用修订。详情见[安装与使用说明](RELEASE.md)。
 
 ### 在 Windows 上使用
 
 双击上方 EXE，依照首次启动提示[安装 Windows 版 Ollama](https://ollama.com/download/windows) 并下载模型。常用操作见 [Windows 使用说明](DESKTOP.md)。
-
-此版本尚无 Apple Developer ID 签名、公证或 Windows 发布者签名。请核对来源和校验值，遵守设备管理策略。Mac 1.4.1 已在 Apple 芯片的 macOS 构建机完成整包临时签名、解压校验与启动测试。浏览器下载后的首次打开仍受系统安全策略限制。若系统阻止运行，请按 [Mac 安装说明](macos/安装说明.txt) 排查。
 
 ## 项目与开发
 
@@ -107,8 +117,8 @@ Word 只需注册一次本项目的 `manifest.xml`。侧栏使用固定地址 `h
 ## 化学与化工论文审阅
 
 1. 在 Word 打开 **Isogrammer → Review**。默认范围是 **Document**。侧栏会读取 Word 可编辑的正文、表格、页眉页脚、脚注和尾注，并自动按句审阅。**Live local review** 会先显示本地规则建议。配置 Ollama 时，**Review every sentence automatically** 默认为开启，模型分批审阅并显示进度。兼容模式或其他 Word 环境可能只开放正文，侧栏会提示。
-2. 建议按原文顺序显示为 **Sentence 1、Sentence 2…**。卡片显示改后全文、所选改法的原因和可展开的增删对比。点击 **Locate** 或前后箭头可定位整句。点 **确认修改（Confirm change）** 才会修改该句。可用 **Dismiss** 跳过，也可用 Word 撤销。建议中的原文会在确认前重新校验。整句替换可能改变句内的混合排版。 [Word 范围 API](https://learn.microsoft.com/javascript/api/word/word.range?view=office-js)
-3. 开启 **Underline suggestions in Word** 后，支持原生批注的 Word 会用临时彩色下划线标记正文。可以从侧栏确认，也可以在 Word 原生弹窗中明确选用一条改法。页眉页脚和注释区从卡片定位。原生批注需要支持 WordApi 1.8 且连接 Microsoft 365 订阅的 Word。浏览器和其他 Word 环境可用 **Annotated text preview**。 [Microsoft Word 批注文档](https://learn.microsoft.com/en-us/office/dev/add-ins/word/annotations)
+2. 建议按原文顺序显示为 **Sentence 1、Sentence 2…**。卡片显示改后全文、所选改法的原因和可展开的增删对比。点击 **Locate** 或前后箭头可定位整句。点 **一键修改（Apply change）** 才会修改该句。可用 **Dismiss** 跳过，也可用 Word 撤销。建议中的原文会在确认前重新校验。整句替换可能改变句内的混合排版。 [Word 范围 API](https://learn.microsoft.com/javascript/api/word/word.range?view=office-js)
+3. 开启 **Underline suggestions in Word** 后，支持原生批注的 Word 会用临时彩色下划线标记正文。可以从侧栏确认，也可以在 Word 原生弹窗中明确选用一条改法。页眉页脚和注释区从卡片定位。本版在支持 WordApi 1.7 的 Word 中尝试行内标记，在支持 1.8 时启用弹窗操作。具体功能取决于 Word 版本和 Microsoft 365 订阅。浏览器和其他 Word 环境可用 **Annotated text preview**。 [Microsoft Word 批注文档](https://learn.microsoft.com/en-us/office/dev/add-ins/word/annotations)
 4. 对常用稿件勾选 **Open with this Word document**，再保存并关闭文档。下次打开这份文档时，Word 可自动打开加载项，随后开始审阅。本地服务需要保持运行。新文档与尚未标记的稿件首次从功能区打开。 [Microsoft 自动打开文档侧边栏的说明](https://learn.microsoft.com/en-us/office/dev/add-ins/develop/automatically-open-a-task-pane-with-a-document?product=word)
 
 **Academic language library** 收录 120 篇 DOI 去重的研究文献，每组 24 篇，覆盖 **Nature Portfolio、Energy & Environmental Science、Joule、Science 系列和 AIChE Journal**。资料涵盖膜分离、反应与传递过程、电化学、流程设计、数学建模及技术经济分析。90 篇依据标题和可取得的摘要，30 篇依据标题。库中保存 DOI、题名、期刊、年份、主题和匹配术语。术语说明和句式示例都是另写的，可点 DOI 查看来源。 [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) · [Nature Chemical Engineering 示例](https://doi.org/10.1038/s44286-026-00392-1) · [AIChE Journal 示例](https://doi.org/10.1002/aic.17232)
@@ -127,11 +137,11 @@ Word 只需注册一次本项目的 `manifest.xml`。侧栏使用固定地址 `h
 
 ## 在 Mac 上安装
 
-**远程 Word 1.2**　Mac Word 使用 Windows 模型请安装 [Mac 1.3 安装说明](RELEASE.md)。在 Mac 的助手设置中点 **连接 Windows**，使用 Windows 上 **Mac Word 1.2** 窗口的配对码。详见 [Mac Word 配置步骤](REMOTE.md)。无需 Mac 本机模型。
+**远程 Word 1.2**　Mac Word 使用 Windows 模型请安装 [Mac 1.4.4 安装说明](RELEASE.md)。在 Mac 的助手设置中点 **连接 Windows**，使用 Windows 上 **Mac Word 1.2** 窗口的配对码。详见 [Mac Word 配置步骤](REMOTE.md)。无需 Mac 本机模型。
 
 **远程试用**　如果 Windows 已安装模型，在 Windows 运行 [Isogrammer Remote.cmd](Isogrammer%20Remote.cmd)，按窗口提示登录，在 Mac 浏览器打开显示的私有链接并配对。Mac 无需安装本地模型或应用。请求经过微软私有开发隧道，适合非敏感内容。查看[远程使用说明](REMOTE.md)。
 
-**打包版**　将 `Isogrammer-1.4.1-macOS-Apple-Silicon-arm64.zip` 传到 Mac 后双击解压，把 `Isogrammer.app` 拖入“应用程序”并打开。适用于 macOS 13.5 起的 Apple 芯片 Mac。写作面板在默认浏览器中打开，服务由程序坞里的应用管理。双击应用即可使用离线词典、基础纠错和 PDF 阅读。该包尚无 Apple 开发者 ID 签名或公证，浏览器首次下载可能触发安全提示。请参阅[随包说明](macos/安装说明.txt)和 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)。
+**Mac 1.4.4 本地网页版**　请参阅[网页版说明](macos/网页版说明.txt)。网页编辑不会写回 Word，使用 Word 侧栏采纳修改时会改动打开的文档。旧版原生应用的安装和兼容性参阅 [1.4.1 发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.1)。
 
 **完整翻译及写作**　在 macOS 14 或更高版本上安装并打开 [Ollama](https://ollama.com/download/mac)，于助手中点击 **设置 → 重新检测 → 快速翻译**。可选的主模型用于长句及学术改写。Word 和浏览器扩展的本机证书设置见随包说明。无需在目标 Mac 上安装开发工具。
 
