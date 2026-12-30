@@ -1,29 +1,17 @@
-name: Apple Silicon package
+name: macOS packaging validation for 1.4.4
 on:
-  workflow_dispatch:
-    inputs:
-      image:
-        description: Apple Silicon runner
-        type: choice
-        options: [macos-26, macos-15]
-        default: macos-26
   push:
-    branches: [main]
-    paths:
-      - '.github/workflows/mac-package.yml'
-      - 'macos/**'
-      - 'scripts/*mac*.py'
-      - 'scripts/release_files.py'
-      - 'package.json'
+    branches: [ci/macos-v144-verify]
 permissions:
   contents: read
 jobs:
   package:
-    runs-on: ${{ inputs.image || 'macos-26' }}
-    timeout-minutes: 15
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 00b376b4feb1d95f6b3d381a8bdf82e85b9c18bb
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -31,17 +19,92 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Compile and assemble on Apple Silicon
+      - name: Build and sign the Apple Silicon release and a universal test copy
         run: |
-          test "$(uname -m)" = arm64
+          test "$(git rev-parse HEAD)" = 00b376b4feb1d95f6b3d381a8bdf82e85b9c18bb
+          test "$(uname -m)" = x86_64
           python scripts/mac-native.py
           npm ci --ignore-scripts --omit=dev --no-audit --no-fund
           python -m pip install Pillow
           node --test test/mac.test.js test/native-live.test.js test/annotations.test.js test/referee.test.js test/word-review.test.js
           python scripts/build-mac.py --apple-silicon
           python scripts/build-mac.py --console
-      - name: Check signature, launch the packaged app and exercise offline features
-        run: python scripts/mac-smoke.py
+          python scripts/build-mac.py
+      - name: Verify packaged ARM64 binaries and launch test copies on Intel macOS
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          import subprocess as sp, zipfile, os, urllib.request, time, json, shutil, hashlib, plistlib
+          from release_files import DIST,version
+          assert version=='1.4.4'
+          def run(*args): sp.run(args,check=True)
+          def arches(p): return set(sp.check_output(['lipo','-archs',p],text=True).split())
+          def verify(p): run('codesign','--verify','--strict','--deep','--verbose=2',p)
+          def api(origin,tool,body=None):
+              req=urllib.request.Request(origin+'/api/'+tool, data=json.dumps(body).encode() if body else None,
+                  headers={'X-Isogrammer':'1','Origin':origin,'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=6) as r: return json.load(r)
+          def exercise(proc,origin):
+              try:
+                  for _ in range(45):
+                      if proc.poll() is not None: raise RuntimeError('launcher stopped')
+                      try:
+                          state=api(origin,'mac/status')
+                          break
+                      except OSError: time.sleep(.5)
+                  else: raise RuntimeError('service failed to start')
+                  assert state['version']==version and state['platform']=='mac'
+                  assert api(origin,'desktop',{'action':'translate','text':'adsorption'})['result']=='吸附'
+                  assert api(origin,'desktop',{'action':'polish','live':True,'text':'We was ready.'})['result']=='We were ready.'
+                  for p,content in [('/','word-setup'),('/index.html','word-apply'),('/manuscript.html','试用示例'),('/referee.js','refereeNotes')]:
+                      with urllib.request.urlopen(origin+p,timeout=6) as r: assert content in r.read().decode()
+              finally:
+                  if proc.poll() is None:
+                      proc.terminate()
+                      proc.wait(timeout=10)
+          with TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              for sub,label in [('arm','Apple-Silicon-arm64'),('test','universal'),('web','arm64-Web')]:
+                  archive=DIST/f'Isogrammer-{version}-macOS-{label}.zip'
+                  run('ditto','-x','-k',archive,root/sub)
+                  print(label,hashlib.sha256(archive.read_bytes()).hexdigest())
+              arm=root/'arm/Isogrammer-Mac/Isogrammer.app'
+              test=root/'test/Isogrammer-Mac/Isogrammer.app'
+              web=root/'web/Isogrammer-1.4.4-Mac-Web'
+              for app in [arm,test]:
+                  verify(app)
+                  assert plistlib.loads((app/'Contents/Info.plist').read_bytes())['CFBundleVersion']==version
+                  launcher=app/'Contents/MacOS/Isogrammer'
+                  assert os.access(launcher,os.X_OK)
+                  assert arches(launcher)==({'arm64'} if app==arm else {'arm64','x86_64'})
+                  node=app/'Contents/Resources/runtime/arm64/node'
+                  verify(node)
+                  assert arches(node)=={'arm64'} and node.read_bytes()==(web/'runtime/node').read_bytes()
+              verify(web/'runtime/node')
+              for p in (arm/'Contents/Resources/app').rglob('*'):
+                  if p.is_file():
+                      rel=p.relative_to(arm/'Contents/Resources/app')
+                      assert p.read_bytes()==(test/'Contents/Resources/app'/rel).read_bytes()==(web/'app'/rel).read_bytes()
+              print('macOS verified arm64 app, signature, Node and all shared resources')
+              exercise(sp.Popen([test/'Contents/MacOS/Isogrammer']),'http://127.0.0.1:32167')
+              verify(test)
+              # Only the local test copy uses the Intel runtime. The archives remain unchanged.
+              run('ditto',web,root/'test-web')
+              copy=root/'test-web'
+              shutil.copy2(test/'Contents/Resources/runtime/x64/node',copy/'runtime/node')
+              for cmd in ['Isogrammer.command','Isogrammer Word.command']:
+                  assert os.access(web/cmd,os.X_OK)
+                  run('sh','-n',web/cmd)
+                  child=sp.Popen([copy/cmd],cwd=tmp,stdout=sp.PIPE,text=True)
+                  origin=child.stdout.readline().strip().split()[-1].rstrip('/')
+                  assert origin.startswith('http://127.0.0.1:')
+                  exercise(child,origin)
+              probe=arm/'Contents/Resources/app/macos/desk.html'
+              probe.write_bytes(probe.read_bytes()+b' ')
+              assert sp.run(['codesign','--verify','--strict',arm],capture_output=True).returncode!=0
+              print('Resource tampering detected. Universal launch and two web entry points tested on Intel macOS.')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: macOS-arm64
