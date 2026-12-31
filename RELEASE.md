@@ -1,6 +1,6 @@
 # Isogrammer 1.4.4 预发布版
 
-[下载与发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.4) · [SHA-256 校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-SHA256SUMS.txt)
+[下载与发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.4) · [Windows、Mac 网页版和源码校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-SHA256SUMS.txt) · [Mac 桌面版校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-macOS-Apple-Silicon-arm64.zip.sha256)
 
 Windows x64 和 Apple 芯片 Mac 均自带 Node.js、英文词典、PDF 阅读器和中英文 OCR 资源。无需安装开发工具。安装包不含 Ollama、语言模型、证书私钥、用户设置或配对码。
 
@@ -14,9 +14,8 @@ Windows x64 和 Apple 芯片 Mac 均自带 Node.js、英文词典、PDF 阅读�
 
 ## 安装和试用
 
-本次提供 Windows x64 和 Mac 本地网页版。Mac 网页版的文件和脚本已检查，网页交互已在 Windows 上用相同应用代码验证，尚未在 macOS 上实际启动。需要系统选区服务和原生浮窗时可下载[旧版 Mac 桌面应用 1.4.1](https://github.com/Isoching/isogrammer/releases/tag/v1.4.1)。下文标有 Mac 桌面的功能仅适用于原生应用。
-
 - **Windows 10/11 x64**　双击 `Isogrammer-1.4.4-Windows-x64.exe`。系统需有 .NET Framework 4.8。首次启动会在当前用户的本地应用数据目录准备运行文件。没有模型时，会打开设置。以后可从系统托盘的紫色图标进入“模型与 Word 设置”。退出时选择“退出 Isogrammer”。
+- **macOS 13.5+**　双击 `Isogrammer-1.4.4-macOS-Apple-Silicon-arm64.zip`，将解压出的 Isogrammer.app 拖入“应用程序”后打开。本地 Ollama 需要 [macOS 14+](https://docs.ollama.com/macos)。升级时先退出旧版。详见[随包说明](macos/安装说明.txt)。
 - **Mac 本地网页版**　完整解压 `Isogrammer-1.4.4-macOS-arm64-Web.zip`，双击 `Isogrammer.command` 打开审阅页，或双击 `Isogrammer Word.command` 进入 Word 配置。两个入口任选其一。请保持终端运行，按 Control+C 退出。系统选区服务和实时浮窗需用桌面版。详见[网页版说明](macos/网页版说明.txt)。
 - **先试基础功能**　关闭设置，在写作助手里输入 `adsorption` 并点“中英互译”，应显示“吸附”。输入 `We was ready.` 并点“英文纠错”，应显示 `We were ready.`。PDF 阅读与 OCR 可以离线使用。词典未覆盖的整句翻译和学术润色需要模型。
 
