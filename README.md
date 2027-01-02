@@ -2,19 +2,26 @@
 
 英文论文润色、句子改写和中英互译。可在本机使用 Ollama，支持 Word 侧栏、跨应用选区、浏览器扩展和 PDF 阅读。
 
-## 下载 v1.4.4 预发布版
+## 下载 v1.4.7 预发布版
 
 | 平台 | 直接下载 | 打开方式 |
 | --- | --- | --- |
-| **Mac · Apple 芯片** | [Mac 桌面版 1.4.4（ZIP）](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-macOS-Apple-Silicon-arm64.zip) | 完整解压，将 Isogrammer.app 拖到“应用程序”。支持系统选区服务和实时浮窗。 |
-| **Windows 10/11 · x64** | [Windows 1.4.4（EXE）](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-Windows-x64.exe) | 退出旧版后双击运行，从系统托盘打开写作助手或设置。 |
-| **Mac · Apple 芯片 · 网页版** | [Mac 本地网页版 1.4.4（ZIP）](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-macOS-arm64-Web.zip) | 解压后双击 `Isogrammer.command` 审阅论文，或双击 `Isogrammer Word.command` 配置 Word。请保持终端开启。 |
+| **Mac · Apple 芯片** | [Mac 桌面版 1.4.7（ZIP）](https://github.com/Isoching/isogrammer/releases/download/v1.4.7/Isogrammer-1.4.7-macOS-Apple-Silicon-arm64.zip) | 完整解压，将 Isogrammer.app 拖到“应用程序”。支持系统选区服务和实时浮窗。 |
+| **Windows 10/11 · x64** | [Windows 1.4.7（EXE）](https://github.com/Isoching/isogrammer/releases/download/v1.4.7/Isogrammer-1.4.7-Windows-x64.exe) | 退出旧版后双击运行，从系统托盘打开写作助手或设置。 |
+| **Mac · Apple 芯片 · 网页版** | [Mac 本地网页版 1.4.7（ZIP）](https://github.com/Isoching/isogrammer/releases/download/v1.4.7/Isogrammer-1.4.7-macOS-arm64-Web.zip) | 解压后双击 `Isogrammer.command` 审阅论文，或双击 `Isogrammer Word.command` 配置 Word。请保持终端开启。 |
 
-[发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.4) · [Windows、Mac 网页版和源码校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-SHA256SUMS.txt) · [Mac 桌面版校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-macOS-Apple-Silicon-arm64.zip.sha256) · [安装与兼容性](RELEASE.md) · [源码包](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-source.zip) · [历史版本](https://github.com/Isoching/isogrammer/releases)
+[发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.7) · [全部安装包和源码的 SHA-256](https://github.com/Isoching/isogrammer/releases/download/v1.4.7/Isogrammer-1.4.7-SHA256SUMS.txt) · [安装与兼容性](RELEASE.md) · [源码包](https://github.com/Isoching/isogrammer/releases/download/v1.4.7/Isogrammer-1.4.7-source.zip) · [历史版本](https://github.com/Isoching/isogrammer/releases)
 
 Mac 用户任选一个版本。网页版与桌面版共用本机设置，请先退出一个再打开另一个。三个包均自带运行时，Ollama 和模型需另行安装。Windows 包没有发布者签名，Mac 桌面版使用临时签名，两个 Mac 包均无 Developer ID 签名和 Apple 公证。请核对来源和校验值，遵守设备管理策略。如果提示文件已损坏，请停止运行。
 
-### 1.4.4 新功能
+### 1.4.7 学术润色与对照试用
+
+- **普通润色**　Windows 右键托盘图标，点「学术润色与版本对比」。Mac 写作助手选「学术论文」。输入英文后点「学术润色」，可指定论文部分、写作风格和原文术语，预览修改后复制净稿。基础规则、术语查询和拼写检查可离线使用，深度润色需要模型。
+- **化工写作**　新增化工术语与句式库，支持检索、匹配原文和锁定术语。词库与论文模板只作写作参考。
+- **微调对照**　仅供持有指定本机试用权重的用户。桌面助手在「学术论文」下点击「微调对照 · 试用」。Word 里选中正文单句，点「润色 → 微调对照 · 试用」。两处均可核对、采纳和还原。详见[运行条件与操作步骤](DESKTOP.md)。
+- **试用边界**　公开下载不含试验权重、底模或推理运行库。无需试验权重也能使用常规功能。对照仅限本机英文单句，不影响默认模型、全文审阅、实时功能或远程连接。改稿请逐条确认科学含义。
+
+### 论文审阅与本地模型
 
 - **Word 全文审阅**支持逐条或批量采纳语言修改。正文未继续编辑时，可还原上次采纳前的文本。支持行内标记的 Word 用红色提示语言问题、紫红色提示需作者核实的问题，其他版本可用侧栏预览和定位。
 - **化学与化工审稿模式**提示比较基准、实验条件、统计说明和结论强度等问题。批量采纳会跳过涉及待核实问题的句子。请结合原始数据确认科学判断。
@@ -138,11 +145,11 @@ Word 只需注册一次本项目的 `manifest.xml`。侧栏使用固定地址 `h
 
 ## 在 Mac 上安装
 
-**远程 Word 1.2**　Mac Word 使用 Windows 模型请安装 [Mac 1.4.4 安装说明](RELEASE.md)。在 Mac 的助手设置中点 **连接 Windows**，使用 Windows 上 **Mac Word 1.2** 窗口的配对码。详见 [Mac Word 配置步骤](REMOTE.md)。无需 Mac 本机模型。
+**远程 Word 1.2**　Mac Word 使用 Windows 模型请安装 [Mac 1.4.7 安装说明](RELEASE.md)。在 Mac 的助手设置中点 **连接 Windows**，使用 Windows 上 **Mac Word 1.2** 窗口的配对码。详见 [Mac Word 配置步骤](REMOTE.md)。无需 Mac 本机模型。
 
 **远程试用**　如果 Windows 已安装模型，在 Windows 运行 [Isogrammer Remote.cmd](Isogrammer%20Remote.cmd)，按窗口提示登录，在 Mac 浏览器打开显示的私有链接并配对。Mac 无需安装本地模型或应用。请求经过微软私有开发隧道，适合非敏感内容。查看[远程使用说明](REMOTE.md)。
 
-**打包版**　将 `Isogrammer-1.4.4-macOS-Apple-Silicon-arm64.zip` 传到 Mac 后双击解压，把 `Isogrammer.app` 拖入“应用程序”并打开。适用于 macOS 13.5 起的 Apple 芯片 Mac。写作面板在默认浏览器中打开，服务由程序坞里的应用管理。双击应用即可使用离线词典、基础纠错和 PDF 阅读。该包尚无 Apple 开发者 ID 签名或公证，浏览器首次下载可能触发安全提示。请参阅[随包说明](macos/安装说明.txt)和 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)。
+**打包版**　将 `Isogrammer-1.4.7-macOS-Apple-Silicon-arm64.zip` 传到 Mac 后双击解压，把 `Isogrammer.app` 拖入“应用程序”并打开。适用于 macOS 13.5 起的 Apple 芯片 Mac。写作面板在默认浏览器中打开，服务由程序坞里的应用管理。双击应用即可使用离线词典、基础纠错和 PDF 阅读。该包尚无 Apple 开发者 ID 签名或公证，浏览器首次下载可能触发安全提示。请参阅[随包说明](macos/安装说明.txt)和 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)。
 
 **完整翻译及写作**　在 macOS 14 或更高版本上安装并打开 [Ollama](https://ollama.com/download/mac)，于助手中点击 **设置 → 重新检测 → 快速翻译**。可选的主模型用于长句及学术改写。Word 和浏览器扩展的本机证书设置见随包说明。无需在目标 Mac 上安装开发工具。
 

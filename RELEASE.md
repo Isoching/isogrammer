@@ -1,8 +1,16 @@
-# Isogrammer 1.4.4 预发布版
+# Isogrammer 1.4.7 预发布版
 
-[下载与发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.4) · [Windows、Mac 网页版和源码校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-SHA256SUMS.txt) · [Mac 桌面版校验值](https://github.com/Isoching/isogrammer/releases/download/v1.4.4/Isogrammer-1.4.4-macOS-Apple-Silicon-arm64.zip.sha256)
+[下载与发布说明](https://github.com/Isoching/isogrammer/releases/tag/v1.4.7) · [全部安装包和源码的 SHA-256](https://github.com/Isoching/isogrammer/releases/download/v1.4.7/Isogrammer-1.4.7-SHA256SUMS.txt)
 
 Windows x64 和 Apple 芯片 Mac 均自带 Node.js、英文词典、PDF 阅读器和中英文 OCR 资源。无需安装开发工具。安装包不含 Ollama、语言模型、证书私钥、用户设置或配对码。
+
+## 本次更新
+
+Windows 与 Mac 写作助手可在「学术论文」场景打开化工术语和句式库，使用普通学术润色或独立的微调对照。Word 侧栏增加单句对照，并在采纳前重新核对正文，支持还原上次对照修改。默认模型不变。配对远程模式不提供此试用功能。
+
+**公开预发布包只提供对照功能的本机加载入口。** 试验权重尚未经领域专家逐句复评，本次不对外提供。已有匹配权重的用户请查看[运行要求和操作步骤](DESKTOP.md)。未安装权重时，常规学术润色、英文纠错、词库及全文审阅仍可使用。
+
+示例输入为 “After that, we made a comparison of the existing thermal inkjet printing heads.”。本机微调版将 “we made a comparison of” 改成 “we compared”。对照结果可能出现误改，文字或符号检查不能证明科学含义完全相同。请自行核对数值、单位、作用对象、实验条件与因果关系。
 
 ## 论文审阅
 
@@ -14,9 +22,9 @@ Windows x64 和 Apple 芯片 Mac 均自带 Node.js、英文词典、PDF 阅读�
 
 ## 安装和试用
 
-- **Windows 10/11 x64**　双击 `Isogrammer-1.4.4-Windows-x64.exe`。系统需有 .NET Framework 4.8。首次启动会在当前用户的本地应用数据目录准备运行文件。没有模型时，会打开设置。以后可从系统托盘的紫色图标进入“模型与 Word 设置”。退出时选择“退出 Isogrammer”。
-- **macOS 13.5+**　双击 `Isogrammer-1.4.4-macOS-Apple-Silicon-arm64.zip`，将解压出的 Isogrammer.app 拖入“应用程序”后打开。本地 Ollama 需要 [macOS 14+](https://docs.ollama.com/macos)。升级时先退出旧版。详见[随包说明](macos/安装说明.txt)。
-- **Mac 本地网页版**　完整解压 `Isogrammer-1.4.4-macOS-arm64-Web.zip`，双击 `Isogrammer.command` 打开审阅页，或双击 `Isogrammer Word.command` 进入 Word 配置。两个入口任选其一。请保持终端运行，按 Control+C 退出。系统选区服务和实时浮窗需用桌面版。详见[网页版说明](macos/网页版说明.txt)。
+- **Windows 10/11 x64**　双击 `Isogrammer-1.4.7-Windows-x64.exe`。系统需有 .NET Framework 4.8。首次启动会在当前用户的本地应用数据目录准备运行文件。没有模型时，会打开设置。以后可从系统托盘的紫色图标进入“模型与 Word 设置”。退出时选择“退出 Isogrammer”。
+- **macOS 13.5+**　双击 `Isogrammer-1.4.7-macOS-Apple-Silicon-arm64.zip`，将解压出的 Isogrammer.app 拖入“应用程序”后打开。本地 Ollama 需要 [macOS 14+](https://docs.ollama.com/macos)。升级时先退出旧版。详见[随包说明](macos/安装说明.txt)。
+- **Mac 本地网页版**　完整解压 `Isogrammer-1.4.7-macOS-arm64-Web.zip`，双击 `Isogrammer.command` 打开审阅页，或双击 `Isogrammer Word.command` 进入 Word 配置。两个入口任选其一。请保持终端运行，按 Control+C 退出。系统选区服务和实时浮窗需用桌面版。详见[网页版说明](macos/网页版说明.txt)。
 - **先试基础功能**　关闭设置，在写作助手里输入 `adsorption` 并点“中英互译”，应显示“吸附”。输入 `We was ready.` 并点“英文纠错”，应显示 `We were ready.`。PDF 阅读与 OCR 可以离线使用。词典未覆盖的整句翻译和学术润色需要模型。
 
 此候选版尚无 Windows 发布者签名或 Apple 开发者 ID 签名、公证。如遇系统或机构拦截，请勿关闭安全保护。核对来源和 SHA-256 后仍无法运行时，请等待签名版或联系管理员。
@@ -61,7 +69,7 @@ Windows x64 和 Apple 芯片 Mac 均自带 Node.js、英文词典、PDF 阅读�
 
 需要 Node.js 24、npm、Python 3.11 或 3.12 和 Pillow。使用干净的源码目录。`npm ci` 后运行 `npm test`。打包脚本首次运行时从 nodejs.org 获取指定版本的官方运行时并比对固定校验值。新包在 dist 目录生成。
 
-- Windows 使用 Windows PowerShell 和 .NET Framework 4.8，运行 `python scripts/build-windows.py`。执行 `Isogrammer-1.4.4-Windows-x64.exe --check-package` 可检查启动、词典、纠错、PDF 和审阅页，退出码 0 表示通过。
+- Windows 使用 Windows PowerShell 和 .NET Framework 4.8，运行 `python scripts/build-windows.py`。执行 `Isogrammer-1.4.7-Windows-x64.exe --check-package` 可检查启动、词典、纠错、PDF 和审阅页，退出码 0 表示通过。
 - Mac 在安装 Xcode Command Line Tools 的 Mac 上先运行 `python3 scripts/mac-native.py`，再运行 `python3 scripts/build-mac.py --apple-silicon`。请在 macOS 上完成整包签名和验证。Windows 交叉编译只生成未封装签名的中间文件，不能用于分发。
 - 在 Mac 上运行 `python3 scripts/build-mac.py --console` 可生成 Apple 芯片网页版。
 - 运行 `python scripts/build-source.py` 导出源码候选包。该脚本按文件清单导出，排除个人文档、开发环境、下载缓存和凭证，并对已有构建产物生成 SHA-256 清单。
