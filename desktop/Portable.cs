@@ -98,6 +98,14 @@ namespace Isogrammer {
                         if(!pane.Contains(Binary.GetName().Version.ToString(3))||!pane.Contains("word-apply")||!pane.Contains("word-undo"))return 7;
                         if(!http.GetStringAsync(Origin+"/manuscript.html").Result.Contains("化学与化工 · 审稿模式"))return 8;
                         if(!http.GetStringAsync(Origin+"/referee.js").Result.Contains("refereeNotes"))return 9;
+                        var prose=new StringContent("{\"text\":\"We conducted an investigation of water quality.\",\"action\":\"polish\",\"previewOnly\":true}",Encoding.UTF8,"application/json");
+                        var polish=http.PostAsync(Origin+"/api/desktop",prose).Result;
+                        if(!polish.IsSuccessStatusCode||!polish.Content.ReadAsStringAsync().Result.Contains("We investigated water quality."))return 10;
+                        var lookup=new StringContent("{\"query\":\"TMP\",\"kind\":\"term\"}",Encoding.UTF8,"application/json");
+                        var terms=http.PostAsync(Origin+"/api/academic-corpus",lookup).Result;
+                        if(!terms.IsSuccessStatusCode||!terms.Content.ReadAsStringAsync().Result.Contains("transmembrane pressure"))return 11;
+                        var link=Local.LibraryLink("We measured TMP.").Result;
+                        if(link.Length!=50 || !link.StartsWith("/#"))return 12;
                     }
                 }
                 return 0;

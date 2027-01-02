@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { trialStatus,closeTrial } from '../src/chem-runtime.js';
 import { createHandlers } from '../src/server.js';
 import { openAcademicCorpus } from '../src/academic-corpus.js';
 import { openStore } from '../src/store.js';
@@ -81,7 +82,7 @@ export async function startMac({home=homedir(),port=32167,wordPort=3000,open=lau
     if (req.headers['x-isogrammer']!=='1' || (req.headers.origin && req.headers.origin!==origin)) return json(403,{});
     if(req.method==='GET' && path==='/api/mac/status') {
       const status=remote.state().connected?{}:await models.refresh();
-      return json(200,{...status,version,platform:windows?'windows':'mac',fingerprint,remote:remote.state()});
+      return json(200,{...status,trial:trialStatus(),version,platform:windows?'windows':'mac',fingerprint,remote:remote.state()});
     }
     if(req.method!=='POST' || req.headers.origin!==origin) return json(403,{});
     if(path==='/api/mac/cancel') {
@@ -103,7 +104,7 @@ export async function startMac({home=homedir(),port=32167,wordPort=3000,open=lau
     if(path==='/api/mac/manuscript'){
       const data=await readPayload(req,32000);
       if(typeof data?.text!=='string'||!data.text.trim()||data.text.length>4000)return json(400,{error:'请检查原文长度。'});
-      const id=saveSelection({text:data.text,action:'document'});
+      const id=saveSelection({text:data.text,action:data.action==='library'?'library':'document'});
       return json(200,{id});
     }
     if(path==='/api/mac/selection') {
@@ -158,6 +159,7 @@ export async function startMac({home=homedir(),port=32167,wordPort=3000,open=lau
     }
   }
   function close() {
+    closeTrial();
     remote.disconnect();
     models.cancel();
     server.close(); tls?.close();

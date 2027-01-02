@@ -12,6 +12,7 @@ import { createOriginality } from './originality.js';
 import { openStore } from './store.js';
 import { createRelease } from './release.js';
 import { pdfAsset, pdfPolicy } from './pdf-assets.js';
+import { compareChemistry } from './chem-compare.js';
 import { desktopAction, extensionOrigin } from './desktop.js';
 import { openAcademicCorpus } from './academic-corpus.js';
 import { academicModes, academicPayload, academicReview, checkedAcademicResult } from './academic-review.js';
@@ -151,6 +152,13 @@ export function createHandlers(config, store, corpus = openAcademicCorpus()) {
     }
 
     switch (pathname) {
+      case '/api/chem-compare': {
+        const cancel=new AbortController();
+        response.once('close',()=>cancel.abort());
+        const result=await compareChemistry(data,corpus.termNames,cancel.signal);
+        if(!response.destroyed)return json(response,200,result);
+        return;
+      }
       case '/api/desktop': {
         const models = academicProvider === 'Ollama' ? passageModels(response, data.action === 'translate', true) : {};
         const result = await desktopAction(data, models, technicalWords, corpus);
@@ -167,6 +175,10 @@ export function createHandlers(config, store, corpus = openAcademicCorpus()) {
       case '/api/academic-corpus': {
         const query = requireText(data.query ?? '', 'Search words', 100, true).trim();
         const section = data.section === 'auto' || typeof data.section !== 'string' ? '' : data.section;
+        if (data.passage !== undefined) {
+          const passage = requireText(data.passage,'Passage',4000);
+          return json(response,200,{...corpus.recommend(passage,section),counts:corpus.counts});
+        }
         const kind = ['term', 'pattern', 'paper'].includes(data.kind) ? data.kind : '';
         const journal = corpus.counts.journals.includes(data.journal) ? data.journal : '';
         const start = Number.isInteger(data.offset) && data.offset >= 0 ? data.offset : 0;

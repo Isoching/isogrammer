@@ -8,7 +8,7 @@ import { basicCorrections } from './english-basics.js';
 import { RequestError } from './errors.js';
 
 const guidance = {
-  academic: 'Improve grammar, readability, concision, and academic style where the original needs a material improvement.',
+  academic: 'Improve grammar, readability, concision, and academic style. Even in grammatically correct sentences, turn wordy noun phrases into direct verbs and remove empty introductions when this clarifies the writing.',
   terminology: 'Improve scientific wording only when the replacement names the same concept more clearly.',
   rewrite: 'Improve sentence structure for clarity, without changing the author’s interpretation.',
   concise: 'Remove redundant words and retain all details and qualifications.',
@@ -51,11 +51,12 @@ export async function reviewSentenceBatch({ text, mode, section, preferences, co
   const entries = reviewSentences(text).map((sentence, id) => ({ ...sentence, id }));
   if (!entries.length) return { issues: [], reviewed: 0, total: 0 };
   if (entries.length > 16) throw new RequestError(400, 'Review up to 16 sentences in each batch.');
-  const candidates = new Map(scrutinize?localEdits(text,true,preferences.dialect).map(i=>[i.start,i]):[]);
+  const candidates = new Map(mode==='academic' && preferences.tone!=='minimal' ?
+    localEdits(text,true,preferences.dialect).filter(i=>scrutinize||i.categories.includes('Clarity')).map(i=>[i.start,i]):[]);
   // Send only terminology already present in this batch. Example sentences in
   // the research corpus contain slots that a small model can mistake for data.
   const lower=text.toLowerCase();
-  const terms=mode==='general'?[]:corpus.termNames.filter(term=>lower.includes(term.toLowerCase())).slice(0,16);
+  const terms=mode==='general'?[]:corpus.protectedTerms?.(text)??corpus.termNames.filter(term=>lower.includes(term.toLowerCase())).slice(0,16);
   const focus=mode!=='general' && Object.hasOwn(sectionGuidance,section)?sectionGuidance[section]:'';
   const headingOffsets = new Set(detectSections(text).filter(heading => heading.section !== 'unknown').map(heading => heading.offset));
   const reviews = new Map();
@@ -113,6 +114,11 @@ export async function reviewSentenceBatch({ text, mode, section, preferences, co
         (mode === 'concise' && replacement.length >= original.length) || (mode === 'expand' && replacement.length <= original.length);
     if (unsafe) {
       if (!item || !['academic','general'].includes(mode) || /\p{Script=Han}/u.test(original)) return [];
+      if(draft?.original===original && draft.categories.includes('Clarity') &&
+          JSON.stringify(quotations(original))===JSON.stringify(quotations(draft.replacement)) &&
+          scientificTokensPreserved(original,draft.replacement,corpus.termNames,preferences.dictionary,true)){
+        return [{start,original,replacement:draft.replacement,category:'Sentence polish',source:'Local',rule:'sentence-model',message:draft.message}];
+      }
       const basic=basicCorrections(original);
       if(!basic.result || (scrutinize && !preservesReviewTerms(original,basic.result)) ||
          JSON.stringify(quotations(original))!==JSON.stringify(quotations(basic.result)) ||

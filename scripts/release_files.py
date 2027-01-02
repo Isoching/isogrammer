@@ -34,7 +34,8 @@ def add_client(put,app=''):
     put(app+'package.json',json.dumps(package,ensure_ascii=False,indent=2).encode())
     for pattern in ['manifest.xml','macos/*.mjs','macos/desk.js','macos/desk.css','macos/desk.html','src/*.js','src/csl/*.xml','src/csl/*.csl',
                     'public/*.js','public/*.html','public/*.css','public/assets/icon-*.png','browser/manifest.json','browser/*.js',
-                    'data/research-language.json','data/academic-corpus.json','data/research-articles.json']:
+                    'data/research-language.json','data/academic-corpus.json','data/research-articles.json',
+                    'data/chemical-index.json','data/chemical-terms.json','data/chemical-patterns.json','data/chemical-dictionary.json']:
         include(pattern)
     deps={'nspell':['lib/**/*.js'],'is-buffer':['index.js'],'dictionary-en':['index.js','*.dic','*.aff'],
           'dictionary-en-gb':['index.js','*.dic','*.aff'],'citeproc':['citeproc_commonjs.js'],

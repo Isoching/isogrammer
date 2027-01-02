@@ -88,7 +88,7 @@ flux decline|通量衰减||通量下降
 flux recovery ratio|通量恢复率
 permeability|渗透率|permeabilities|滲透率
 water permeability|水渗透率
-permeance|渗透系数|permeances|滲透係數
+permeance|渗透系数|permeances|滲透係數,渗透导度,滲透導度
 water permeance|水渗透系数
 pure water permeance|纯水渗透系数
 solvent permeance|溶剂渗透系数

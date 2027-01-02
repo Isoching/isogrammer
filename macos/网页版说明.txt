@@ -1,4 +1,4 @@
-Isogrammer 1.4.4 · Mac 论文审阅试用说明
+Isogrammer 1.4.7 · Mac 论文审阅试用说明
 
 适用于搭载 Apple 芯片的 Mac。请先退出旧版 Isogrammer，在 Mac 上打开 Ollama。
 本包包含 Node.js 和应用依赖。Ollama 和模型需在 Mac 本机安装。
@@ -17,3 +17,8 @@ Isogrammer 1.4.4 · Mac 论文审阅试用说明
 
 此试用包没有 Apple 开发者签名或公证。若被系统或机构策略拦截，请停止运行，不要关闭安全保护。
 Ollama 官方下载页 https://ollama.com/download/mac
+
+化工微调对照（可选试用）
+写作助手中选择「学术论文」，输入一句英文后点「微调对照 · 试用」。Word 中选中正文单句，点「润色 → 微调对照 · 试用」。最多 800 字符，单独使用本机权重，断开远程连接后可用。普通学术润色、快捷键和全文处理沿用原有设置。确认后才修改文字，需核对数值、单位、作用对象和结论。未安装试用权重时可直接使用常规润色。
+
+持有试用权重的用户可将 isogrammer-qwen3-8b-r8.gguf 放入 ~/Library/Application Support/Isogrammer/adapters/。仅适配特定 Qwen3 8B Q4_K_M，需本机 llama-server 支持逐请求 LoRA，常用位置为 /opt/homebrew/bin/llama-server。完整要求见发布说明。安装包不含语言模型或试验权重。

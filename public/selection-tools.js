@@ -4,7 +4,7 @@ import { readCounts, recordChoice } from './edit-preferences.js';
 import { wordDiff } from './review-diff.js';
 import { $, activityMessage, api, button, copyText, el, message, resultCard, run, label, setCopy, textLabel, translate, uiError, wording } from './ui.js';
 
-const singleModes = new Set(['shorten', 'expand', 'zh-en', 'en-zh']);
+const singleModes = new Set(['chem-compare', 'shorten', 'expand', 'zh-en', 'en-zh']);
 const depthKey = 'isogrammer-rewrite-depth-v1';
 const instantKey = 'isogrammer-instant-translation-v1';
 const bilingual = value => label(value.en, value.zh);
@@ -238,7 +238,11 @@ export function initSelectionTools({ documentHost, capabilities, getProfile, app
   function refreshControls() {
     const selected = selection?.snapshot.text.trim();
     const local = mode => selected && quickPassageSuggestion(selected, mode, getProfile());
-    for (const control of controls) control.disabled = !capabilities.ai && !local(control.dataset.passage);
+    for (const control of controls) {
+      const trial = control.dataset.passage === 'chem-compare';
+      control.hidden = trial && !!capabilities.remote;
+      control.disabled = trial ? !!capabilities.remote : !capabilities.ai && !local(control.dataset.passage);
+    }
     polish.disabled = controls.every(control => control.disabled);
     const mode = selection?.language;
     translateSelection.disabled = !mode || (!capabilities.ai && !local(mode));
@@ -274,7 +278,8 @@ export function initSelectionTools({ documentHost, capabilities, getProfile, app
     const preferences = getProfile();
     const more = Boolean(follow?.previous);
     const isTranslation = translationMode(mode);
-    const context = !isTranslation && allowContext() ? await documentHost.passageContext(snapshot, issue) : undefined;
+    const trial = mode === 'chem-compare';
+    const context = !trial && !isTranslation && allowContext() ? await documentHost.passageContext(snapshot, issue) : undefined;
     request.controller.signal.throwIfAborted();
     if (follow?.usedContext && JSON.stringify(context) !== JSON.stringify(follow.context)) {
       throw uiError('Nearby text changed. Run the tool again.', '上下文已变化，请重新获取建议。');
@@ -289,19 +294,33 @@ export function initSelectionTools({ documentHost, capabilities, getProfile, app
       learned: preferences.learnEdits && depth !== 'quick' ? readCounts() : undefined };
     const store = isTranslation ? translations : cache;
     const key = isTranslation ? translationKey(original, mode) : JSON.stringify(data);
-    const local = !follow && (isTranslation || depth === 'quick' || !capabilities.ai) && quickPassageSuggestion(original, mode, preferences);
-    const cached = !local && store.get(key);
+    const local = !trial && !follow && (isTranslation || depth === 'quick' || !capabilities.ai) && quickPassageSuggestion(original, mode, preferences);
+    const cached = !trial && !local && store.get(key);
     let answer = local ? { options: [local.replacement], requested: 1, quick: true } : cached;
     if (!answer) {
       if (!request.busy) { request.busy = true; onBusyChange(true); }
-      answer = await api('passage-edit', data, 390000, request.controller.signal);
+      if (trial) {
+        const { candidates } = await api('chem-compare', {text: original}, 200000, request.controller.signal);
+        const changes = candidates.filter(item => item.change);
+        const options = [...new Set(changes.map(item => item.result))];
+        const name = item => item.model === 'base' ? label('Base model','原模型') : label('LoRA trial','微调版');
+        const labels = options.map(text => changes.length === 2 && options.length === 1 ?
+          label('Both models agree','两版一致') : name(changes.find(item => item.result === text)));
+        const issues = candidates.map(item => {
+          const model = name(item);
+          return item.reason ? label(model.en+' blocked by safety checks. Original retained.',model['zh-CN']+'未通过核对，已保留原句。') :
+            item.change ? label(model.en+' has a suggestion.',model['zh-CN']+'提供了改稿。') :
+              label(model.en+' kept the original.',model['zh-CN']+'保留原句。');
+        }).map(text=>({en:text.en,zh:text['zh-CN']}));
+        answer = {options,labels,issues,requested:options.length,reviewScience:true,keep:!options.length};
+      } else answer = await api('passage-edit', data, 390000, request.controller.signal);
       request.controller.signal.throwIfAborted();
       const shape = paragraphShape(source);
       const returned = answer.options;
       answer.options = [...new Set(returned)].filter(option => typeof option === 'string' && option.trim() && option.trim() !== original &&
         !/[\v\f\u0007\ufffc]/.test(option) && paragraphShape(leading + option + trailing) === shape);
       if (answer.choices) answer.choices = answer.options.map(option => answer.choices[returned.indexOf(option)]);
-      if (answer.options.length) {
+      if (!trial && answer.options.length) {
         store.set(key, answer);
         if (store.size > (isTranslation ? 128 : 32)) store.delete(store.keys().next().value);
       }
@@ -333,6 +352,7 @@ export function initSelectionTools({ documentHost, capabilities, getProfile, app
     if (versions.length) host.firstElementChild.classList.add('back-version');
     showDiagnosis(host, answer);
     if (isTranslation && !options.length) host.append(el('p', 'empty', label('No reliable translation found. Try selecting the surrounding sentence.', '译文未通过核对，请尝试选中完整句子。')));
+    else if (trial && answer.keep) host.append(el('p','empty',label('Original retained. Use More academic for standard editing.','已保留原文。点「更学术」可使用常规模式。')));
     else if (answer.keep) host.append(el('p', 'empty', label('Keep the original. The model found no clear improvement.', '建议保留原文。模型没有找到明显更好的表达。')));
     else if (!options.length) host.append(el('p', 'empty', label('No option met the checks for preserving the original text. Try a shorter selection.', '没有候选通过原意保留检查。请尝试较短的选区。')));
     else if (options.length < requested) host.append(el('p', 'hint', label(`The model returned ${options.length} distinct options that passed the checks.`,
@@ -344,7 +364,7 @@ export function initSelectionTools({ documentHost, capabilities, getProfile, app
         choice ? label(`${index ? 'Option ' + (index + 1) : 'Recommended'} · ${choice.strategy.en}`,
         `${index ? '候选 ' + (index + 1) : '推荐'} · ${choice.strategy.zh}`) :
         local ? label('Local suggestion', '本地建议') : options.length > 1 ? label(`Option ${index + 1}`, `候选 ${index + 1}`) : label('Suggested text', '建议文字');
-      const card = resultCard(title, option);
+      const card = resultCard(trial ? answer.labels[index] : title, option);
       if (choice && !index) card.classList.add('recommended');
       card.querySelector('.output').dir = 'auto';
       if (isTranslation) {
@@ -353,8 +373,10 @@ export function initSelectionTools({ documentHost, capabilities, getProfile, app
           answer.route === 'fast' ? label('Fast model', '快速模型') : label('Main model', '主模型');
         card.prepend(el('span', 'tag', origin));
       } else {
-        card.append(el('p', 'hint', choice ? bilingual(choice.reason) : passageReason(mode, original, option, local)));
-        card.append(comparison(original, option));
+        if(!trial)card.append(el('p', 'hint', choice ? bilingual(choice.reason) : passageReason(mode, original, option, local)));
+        const diff = comparison(original, option);
+        if (trial) diff.open = true;
+        card.append(diff);
       }
       const actions = el('div', 'button-row');
       actions.append(button(label('Confirm change', '确认修改'), 'primary', event => run(event.currentTarget, async () => {
@@ -409,7 +431,7 @@ export function initSelectionTools({ documentHost, capabilities, getProfile, app
     active = request;
     if (request.busy) onBusyChange(true);
     if (!automatic) message();
-    announce(request.notice, translationMode(mode) ? label('Translating…', '正在翻译…') :
+    announce(request.notice, mode === 'chem-compare' ? label('Verifying local weights and comparing two edits…','正在校验本机权重并生成两稿…') : translationMode(mode) ? label('Translating…', '正在翻译…') :
       follow?.refinement && !follow.previous ? label('Refining against the original…', '正在对照原文继续改写…') :
       previousTarget ? label('Checking more alternatives…', '正在核对更多候选…') :
       label('Preparing a suggestion…', '正在准备建议…'), () => cancel(host));

@@ -1,6 +1,7 @@
 import { isActionableReview } from '../public/analysis.js';
 import { RequestError, upstream } from './errors.js';
 import { unitsPreserved } from './scientific-units.js';
+import { scientificSpellingMask } from './chemical-dictionary.js';
 
 export const categories = ['Spelling', 'Grammar', 'Punctuation', 'Clarity', 'Fluency', 'Tone', 'Inclusive language', 'Style'];
 const string = { type: 'string' };
@@ -50,6 +51,7 @@ export function reviewResult(text, output, provider = 'OpenAI') {
   catch { throw new RequestError(502, `${provider} returned an unreadable review. Try again.`); }
   if (!Array.isArray(result?.issues)) throw new RequestError(502, `${provider} returned an unreadable review. Try again.`);
   const issues = [];
+  const protectedSpelling = scientificSpellingMask(text);
   for (const item of result.issues.slice(0, 16)) {
     const { original, replacement, category, message } = item ?? {};
     if (typeof original !== 'string' || !original.trim() || original.length > 240 || /[\r\n]/.test(original) ||
@@ -58,6 +60,7 @@ export function reviewResult(text, output, provider = 'OpenAI') {
         !unitsPreserved(original, replacement)) continue;
     const start = text.indexOf(original);
     if (start < 0 || text.indexOf(original, start + 1) !== -1 ||
+        (category === 'Spelling' && protectedSpelling(start, original.length)) ||
         issues.some(issue => start < issue.start + issue.original.length && issue.start < start + original.length)) continue;
     issues.push({ start, original, replacement, category, message: message.trim().slice(0, 500), source: 'AI', rule: 'ai-edit' });
   }

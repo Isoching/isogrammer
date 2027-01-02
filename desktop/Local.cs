@@ -96,6 +96,22 @@ namespace Isogrammer {
             BaseAddress = new Uri(Portable.Origin+"/api/"), Timeout = TimeSpan.FromSeconds(190)
         };
         static Local() { http.DefaultRequestHeaders.Add("X-Isogrammer", "1"); }
+        // Reuse the one-time loopback selection store. Never send manuscript
+        // text in a launch argument, a URL or the system clipboard.
+        internal static async Task<string> LibraryLink(string text) {
+            var json=new JavaScriptSerializer();
+            using(var message=new HttpRequestMessage(HttpMethod.Post,"mac/manuscript")) {
+                message.Headers.Add("Origin",Portable.Origin);
+                message.Content=new StringContent(json.Serialize(new {text,action="library"}),Encoding.UTF8,"application/json");
+                using(var response=await http.SendAsync(message).ConfigureAwait(false)) {
+                    response.EnsureSuccessStatusCode();
+                    var body=await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    var id=json.Deserialize<Dictionary<string,string>>(body)["id"];
+                    if(id.Length!=48 || !id.All(Uri.IsHexDigit))throw new InvalidDataException();
+                    return "/#"+id;
+                }
+            }
+        }
         internal static async Task<Answer> Request(string path, object payload, CancellationToken token) {
             var serializer = new JavaScriptSerializer();
             using (var message = new HttpRequestMessage(payload == null ? HttpMethod.Get : HttpMethod.Post, path)) {

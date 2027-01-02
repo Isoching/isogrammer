@@ -20,6 +20,7 @@ function protectedTerms(corpus, source) {
   if (!corpus) return [];
   // Reporting advice can introduce facts absent from the source. Only pass
   // terminology found verbatim, never the corpus notes or worked examples.
+  if (corpus.protectedTerms) return corpus.protectedTerms(source);
   const normalized = ' ' + words(source).map(token => token.text.toLowerCase()).join(' ') + ' ';
   return corpus.termNames.filter(term => normalized.includes(' ' + term.toLowerCase() + ' ')).slice(0, 16);
 }

@@ -15,10 +15,17 @@
     <label>场景<select id="scene"><option value="general">日常写作</option><option value="academic">学术论文</option><option value="email">商务邮件</option><option value="teams">工作沟通</option><option value="chat">日常聊天</option><option value="slides">幻灯片</option></select></label>
     <label>风格<select id="style"><option value="natural">自然</option><option value="concise">简洁</option><option value="polite">礼貌</option><option value="minimal" id="minimal" hidden>轻度润色</option></select></label>
     <label>英文<select id="dialect"><option value="en-US">美式</option><option value="en-GB">英式</option></select></label>
+    <button id="open-library" class="link">化工术语与句式库</button>
   </div>
   <div class="manuscript" id="manuscript" hidden>
     <label>论文部分<select id="section"><option value="auto">自动判断</option><option value="abstract">摘要</option><option value="introduction">引言</option><option value="methods">研究方法</option><option value="results">结果</option><option value="discussion">讨论</option><option value="supplementary">补充材料</option><option value="response">审稿回复</option></select></label>
     <label class="locks">保留术语<input id="locks" type="text" maxlength="970" placeholder="按原文大小写输入，多个用逗号分隔" autocomplete="off"></label>
+  </div>
+  <div id="trial" hidden>
+    <button id="trial-run" type="button">微调对照 · 试用</button>
+    <span id="trial-hint">Qwen3 8B 与化工微调版各生成一稿。仅本机英文单句，最多 800 字符。</span>
+    <button class="link" id="trial-cancel" type="button" hidden>停止</button>
+    <button class="link" id="trial-undo" type="button" hidden>还原上次采纳</button>
   </div>
   <div class="pair">
     <section><div class="row"><strong>原文</strong><button class="link" id="clear">清空</button></div>
@@ -28,7 +35,7 @@
     <div id="output" role="status" aria-live="polite"></div><small id="note">翻译方向自动识别</small></section>
   </div>
   <div id="variants" hidden>
-    <div class="row"><div id="versions" role="group" aria-label="润色版本"></div><button id="compare" type="button" aria-pressed="false">查看修改</button></div>
+    <div class="row"><div id="versions" role="group" aria-label="润色版本"></div><button id="trial-accept" type="button" hidden>采纳到原文</button><button id="compare" type="button" aria-pressed="false">查看修改</button></div>
     <p id="reason"></p><p id="verify" hidden>请核对原始数据、限定条件和结论后再采纳。</p>
   </div>
   <div class="actions"><button data-action="translate" class="primary">中英互译 <span id="shortcut">⌘ ↵</span></button>
@@ -37,6 +44,24 @@
 <div id="setup"><strong>本机词典与英文纠错已就绪</strong><span>开启 AI 后可以润色论文和翻译整句。</span><button class="link" id="configure">设置 AI →</button></div>
 <footer><span><span id="place">在本机处理</span> · <span id="version"></span></span><a href="/index.html" target="_blank" rel="noopener">学术审阅与引用 ↗</a></footer>
 </main>
+<dialog id="library" aria-labelledby="library-title">
+  <div class="row">
+    <div><h2 id="library-title">化工术语与句式库</h2><small id="library-counts">本机检索</small></div>
+    <button class="link" id="library-close" aria-label="关闭术语与句式库">×</button>
+  </div>
+  <form class="buttons" id="library-search">
+    <input type="search" id="library-query" aria-label="搜索化工术语或句式" maxlength="100" placeholder="输入中文、英文或缩写，如膜污染、TMP" autofocus autocomplete="off">
+    <select id="library-kind" aria-label="检索范围"><option value="term">术语</option><option value="pattern">句式</option></select>
+    <select id="library-section" aria-label="句式章节"></select>
+    <button class="primary">搜索</button>
+    <button type="button" id="library-match">从原文匹配</button>
+  </form>
+  <div id="library-topics" class="buttons"><small>试试</small><button>通量</button><button>膜污染</button><button>吸附</button><button>传质</button><button>TMP</button><button>CFD</button></div>
+  <div class="row" id="library-bar"><small id="library-status" role="status"></small>
+    <div id="library-pages" class="buttons" hidden><button id="library-prev" class="link">上一页</button><button id="library-next" class="link">下一页</button></div>
+  </div>
+  <div id="library-entries"></div>
+</dialog>
 <dialog id="prefs" aria-labelledby="title"><div class="row"><h2 id="title">设置</h2><button id="close" aria-label="关闭">×</button></div>
 <details id="offline" open><summary>在本机运行 AI</summary>
 <p id="model" role="status"></p>

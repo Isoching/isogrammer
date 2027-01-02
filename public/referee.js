@@ -1,4 +1,4 @@
-import { localReview } from './analysis.js';
+import { localReview, matchCase } from './analysis.js';
 import { passageSections } from './passage-context.js';
 import { inspectConsistency, inspectSubmission } from './manuscript-checks.js';
 import { wordDiff } from './review-diff.js';
@@ -103,8 +103,10 @@ const localMessages={
   'first-person':'第一人称代词应大写。','repeated-word':'删除意外重复的单词。'
 };
 const actions={
-  measurement:'measured',investigation:'investigated',evaluation:'evaluated',
-  assessment:'assessed',comparison:'compared',determination:'determined',calculation:'calculated'
+  measurement:'measure',investigation:'investigate',evaluation:'evaluate',assessment:'assess',
+  comparison:'compare',determination:'determine',calculation:'calculate',examination:'examine',
+  observation:'observe',inspection:'inspect',estimation:'estimate',simulation:'simulate',
+  review:'review',validation:'validate',verification:'verify',test:'test',use:'use'
 };
 
 // Return ordered, non-overlapping prose ranges for Word, preserving the offset
@@ -117,7 +119,7 @@ export function editableProse(body,stories){
       if(part.references)continue;
       const start=story.start+part.start,end=story.start+part.end;
       let cursor=start;
-      for(const match of body.slice(start,end).matchAll(/“[^”\r\n]*”|"[^"\r\n]*"/g)){
+      for(const match of body.slice(start,end).matchAll(/“[^”\r\n]*”|"[^"\r\n]*"|‘[^’\r\n]*’|(?<!\w)'[^'\r\n]+'(?!\w)/g)){
         if(start+match.index>cursor)ranges.push({start:cursor,end:start+match.index});
         cursor=start+match.index+match[0].length;
       }
@@ -136,11 +138,28 @@ export function inProse(issues,ranges){
 }
 
 export function academicVerbs(prose,dialect){
-  const matches=prose.matchAll(/(?<=\b[Ww]e )(?:performed|conducted|carried out|made) (?:a (measurement|comparison|determination|calculation)|an (investigation|evaluation|assessment|analysis)) of(?= [\p{L}\d])/gu);
-  return Array.from(matches,match=>({
-    start:match.index,original:match[0],replacement:actions[match[1]??match[2]]??(dialect==='en-US'?'analyzed':'analysed'),
-    source:'Local',category:'Clarity',rule:'direct-verb',message:'用直接动词说明研究操作，保留主语、时态与研究对象。'
-  }));
+  const edits=[];
+  const add=(match,replacement,rule,message)=>edits.push({start:match.index,original:match[0],
+    replacement,source:'Local',category:'Clarity',rule,message});
+  // Restrict the verb form to explicit subjects. "was conducted", "will
+  // conduct" and "we have conducted" cannot be inflected by this rule.
+  const lightVerb=/(?<=\b(?:[Ww]e|[Tt]hey|I) )(perform(?:ed)?|conduct(?:ed)?|carried out|carry out|made|make) (?:a (measurement|comparison|determination|calculation|simulation|review|test|validation|verification)|an (investigation|evaluation|assessment|analysis|examination|observation|inspection|estimation)|(use)) of(?= [\p{L}\d])/gu;
+  for(const m of prose.matchAll(lightVerb)){
+    const verb=actions[m[2]??m[3]??m[4]]??(dialect==='en-US'?'analyze':'analyse');
+    const past=/^(performed|conducted|carried out|made)$/.test(m[1]);
+    add(m,past?verb+(verb.endsWith('e')?'d':'ed'):verb,'direct-verb','用直接动词说明动作，保留主语和时态。');
+  }
+  for(const m of prose.matchAll(/(?:^|(?<=[.!?] ))The (?:purpose|aim|objective|goal) of (?:this|the present) (study|work|research|paper|project) (was|is) to(?= [a-z])/gm)){
+    add(m,'This '+m[1]+(m[2]==='was'?' aimed to':' aims to'),'study-aim','让研究目的更直接，保留原文的时态。');
+  }
+  for(const m of prose.matchAll(/(?:^|(?<=[.!?] ))It is (?:worth noting|important to note) that (the|we|our|these|this|those|they|it|a|an)\b/gm)){
+    add(m,matchCase(m[0],m[1]),'direct-opening','删去提示性开场，直接陈述要点。');
+  }
+  for(const m of prose.matchAll(/\b(?:[Oo]n a (daily|weekly|monthly|yearly|regular) basis|[Aa]t the present time|[Ii]n close proximity to|[Ii]n the near vicinity of)\b/g)){
+    const shorter=m[1]==='regular'?'regularly':m[1]??(/^at /i.test(m[0])?'now':'near');
+    add(m,matchCase(m[0],shorter),'short-phrase','用简短的时间或地点表达。');
+  }
+  return edits.sort((a,b)=>a.start-b.start);
 }
 
 export function localEdits(text,academic=true,dialect='en-GB') {
@@ -149,13 +168,12 @@ export function localEdits(text,academic=true,dialect='en-GB') {
     if(part.references)continue;
     const prose=text.slice(part.start,part.end);
     const candidates=localReview(prose);
-    if(academic)candidates.push(...academicVerbs(prose,dialect));
+    if(academic)for(const edit of academicVerbs(prose,dialect))edits.push({...edit,start:part.start+edit.start});
     for(const edit of candidates){
       if(edit.rule==='repeated-word'&&!/^(?:the|an?|of|to|in|and|for|with|on|or)$/i.test(edit.replacement))continue;
       if(academic&&edit.rule==='first-person'&&!/^i\s+(?:am|have|was|will|would|did)\b/i.test(prose.slice(edit.start)))continue;
       if(edit.rule==='common-typo'&&edit.original===edit.original.toUpperCase())continue;
-      const message=localMessages[edit.rule]??(edit.rule==='direct-verb'?edit.message:
-        edit.category==='Clarity'?'用更简洁的表达，保留原意。':null);
+      const message=localMessages[edit.rule]??(edit.category==='Clarity'?'用更简洁的表达，保留原意。':null);
       if(!message)continue;
       edits.push({...edit,start:part.start+edit.start,message});
     }

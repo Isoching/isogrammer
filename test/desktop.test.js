@@ -22,6 +22,68 @@ test('desktop dictionary and live local checks never invoke a model, and keep se
   await assert.rejects(desktopAction({action:'draft',text:'a'.repeat(4001)},noModel),e=>e.status===400);
 });
 
+test('correct English gets an immediate style preview and live suggestion without a model',async()=>{
+  const noModel={respond:assert.fail,fastRespond:assert.fail};
+  for(const [text,result] of [
+    ['  We carried out an investigation of water quality.\n','  We investigated water quality.\n'],
+    ['The purpose of this study was to measure flux.','This study aimed to measure flux.'],
+    ['It is important to note that the samples may not be stable at 25 °C [2].','The samples may not be stable at 25 °C [2].'],
+    ['We reviewed the data on a weekly basis.','We reviewed the data weekly.'],
+    ['We make use of a filter in order to remove dust.','We use a filter to remove dust.'],
+    ['We perform an analysis of the samples.\nWe added teh buffer.','We analyse the samples.\nWe added the buffer.']
+  ]){
+    const data={action:'polish',text,dialect:'en-GB'};
+    for(const answer of [await desktopAction({...data,previewOnly:true},noModel),
+        await desktopAction({...data,scene:'academic',live:true},noModel),await desktopAction(data,{})]){
+      assert.equal(answer.result,result);
+      assert.equal(answer.route,'local');
+      assert.equal(answer.alternatives[0].result,result);
+    }
+  }
+});
+
+test('email requests keep the original ask, deadline, and politeness',async()=>{
+  const payload={action:'polish',previewOnly:true,scene:'email',style:'polite'};
+  const text='I would like to ask you if it would be possible for you to send me the revised report by Friday.';
+  const response=await desktopAction({...payload,text},{respond:assert.fail});
+  assert.equal(response.result,'I wonder if you would be able to send me the revised report by Friday.');
+  const team='We are writing to ask whether you could review the draft before 3 pm.';
+  assert.equal((await desktopAction({...payload,text:team},{})).result,'We wonder if you could review the draft before 3 pm.');
+  assert.equal((await desktopAction({...payload,text,scene:'academic'},{})).keep,true);
+});
+
+test('preview skips clear text, quotes, references, locked terms and correction-only styles',async()=>{
+  const base={action:'polish',text:'We performed an analysis of the samples.',previewOnly:true};
+  for(const change of [{text:'We measured flux.'},{text:'We received teh sample.'},
+    {text:'“'+base.text+'”\nReferences\n'+base.text},{text:"'"+base.text+"'"},
+    {text:'We have performed an analysis of the samples.'},{style:'minimal'},{style:'polite'},
+    {lockedTerms:['analysis']}]) {
+    assert.equal((await desktopAction({...base,...change},{respond:assert.fail})).keep,true);
+  }
+  const answer=await desktopAction({action:'check',text:base.text},{respond:assert.fail});
+  assert.equal(answer.result,'');
+});
+
+test('manual polishing runs the model even when a preview exists, keeping a useful local edit on no change',async()=>{
+  const text='We carried out an investigation of water quality.';
+  const data={action:'polish',text};
+  let calls=0;
+  const same=await desktopAction(data,{respond:async request=>{
+    calls++;
+    assert.match(request.instructions,/even when the spelling and grammar are correct/);
+    return text;
+  }});
+  assert.equal(calls,1);
+  assert.equal(same.result,'We investigated water quality.');
+  assert.equal(same.route,'local');
+  const academic=await desktopAction({...data,scene:'academic'},{respond:async()=>JSON.stringify({options:[]})});
+  assert.equal(academic.result,same.result);
+  const rewrite=await desktopAction(data,{respond:async()=>'We examined water quality.'});
+  assert.equal(rewrite.result,'We examined water quality.');
+  assert.equal(rewrite.route,'main');
+  assert.deepEqual(rewrite.alternatives.map(a=>a.result),[rewrite.result,same.result]);
+});
+
 test('scene preferences alter model instructions without adding chat history or document context',async () => {
   const prompts=new Set();
   for(const scene of ['general','chat','teams','email','academic','slides']) {

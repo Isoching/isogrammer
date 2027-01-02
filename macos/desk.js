@@ -49,6 +49,13 @@ async function status() {
       $('word').textContent='配置 Windows Word';
     }
     remoteId=peer.id;
+    const problem=s.trial?.missing?.[0];
+    $('trial-hint').textContent=peer.connected?'仅限本机，请先断开远程连接。':
+      ({model:'需要匹配的 Qwen3 8B Q4_K_M。',adapter:'未安装化工试用权重，请按发布说明安装。普通润色不受影响。',
+        server:'需要本机 llama-server 运行库。'})[problem]||
+      '仅本机 · 英文单句，最多 800 字符。对照使用固定风格和保留术语。';
+    $('trial-run').disabled=!!peer.connected;
+    if(peer.connected && (selection?.model||!$('trial-cancel').hidden))reset();
     available=peer.connected||!!s.main;
     $('version').textContent=s.version;
     $('state').textContent=peer.connected?'已连接 Windows':s.main?'本机 · '+s.main:'离线词典模式';
@@ -127,6 +134,7 @@ let selection, showDiff=false;
 const academic=()=>$('scene').value==='academic';
 function updateScene(){
   const active=academic();
+  $('trial').hidden=!active;
   $('manuscript').hidden=$('minimal').hidden=!active;
   if(!active && $('style').value==='minimal')$('style').value='natural';
   document.querySelector('[data-action="polish"]').textContent=active?'学术润色':'润色';
@@ -144,6 +152,8 @@ function presentChoice(choice) {
   $('compare').textContent=showDiff?'查看净稿':'查看修改';
   $('compare').setAttribute('aria-pressed',String(showDiff));
   $('reason').textContent=choice.reason;
+  $('trial-accept').hidden=!choice.model||!choice.change;
+  $('copy').disabled=!!choice.model&&!choice.change;
   $('copy').textContent='复制净稿';
   $('note').textContent=choice.before+' → '+choice.after+' 词'+(showDiff?' · 删除线为删去内容，绿色为新增内容':'');
 }
@@ -155,7 +165,7 @@ function showChoices(data,action) {
   $('verify').hidden=!data.reviewScience;
   data.alternatives.forEach((choice,index)=>{
     const button=document.createElement('button');
-    button.textContent=(index===0?'推荐':'版本 '+(index+1))+' · '+choice.strategy;
+    button.textContent=choice.model?choice.strategy:(index===0?'推荐':'版本 '+(index+1))+' · '+choice.strategy;
     button.setAttribute('aria-pressed',String(index===0));
     button.onclick=()=>{
       for(const item of $('versions').children)item.setAttribute('aria-pressed',String(item===button));
@@ -166,7 +176,10 @@ function showChoices(data,action) {
   presentChoice(data.alternatives[0]);
 }
 $('compare').onclick=()=>{if(selection){showDiff=!showDiff;presentChoice(selection);}};
+let accepted;
 function reset() {
+  $('trial-cancel').hidden=$('trial-accept').hidden=true;
+  $('trial-undo').hidden=!accepted||input.value!==accepted.after;
   selection=undefined;showDiff=false;
   $('variants').hidden=true;
   $('versions').replaceChildren();$('reason').textContent='';
@@ -177,11 +190,55 @@ function reset() {
   $('outTitle').textContent='处理结果';
   $('note').textContent='翻译方向自动识别';
 }
-input.oninput=reset;
+input.oninput=()=>{accepted=undefined;reset();};
+$('trial-accept').onclick=()=>{
+  if(!selection?.change||input.value!==selection.original)return;
+  accepted={before:input.value,after:selection.result};
+  input.value=accepted.after;reset();
+  $('note').textContent='已采纳。继续编辑前可以还原。';
+};
+$('trial-undo').onclick=()=>{
+  if(!accepted||input.value!==accepted.after)return;
+  input.value=accepted.before;accepted=undefined;reset();
+  $('note').textContent='已还原原文。';
+};
+$('trial-cancel').onclick=()=>{reset();$('note').textContent='已停止。原文未改动。';};
+$('trial-run').onclick=async()=>{
+  reset();
+  const original=input.value, source=original.trim();
+  if(!source){input.focus();return;}
+  if(!academic()||remoteId)return;
+  const job=current=new AbortController();
+  $('trial-cancel').hidden=false;
+  $('outTitle').textContent='本机微调对照';
+  $('note').textContent='正在校验模型并生成两稿，首次加载需要一些时间…';
+  try{
+    const {candidates}=await call('chem-compare',{text:source,
+      lockedTerms:$('locks').value.split(/[,，;；]/).map(s=>s.trim()).filter(Boolean)},job.signal);
+    if(job!==current||input.value!==original)return;
+    const why={format:'输出格式异常',language:'语言或改写幅度异常',locked:'保留术语有变化',term:'术语、符号或缩写有变化',
+      number:'数值、单位或电荷有变化',claim:'限定条件或作者视角有变化',relation:'对象、方向或因果有变化',science:'科学含义需核对'};
+    const alternatives=candidates.map(c=>({
+      ...c,original,result:original.replace(source,()=>c.result),
+      before:source.split(/\s+/).length,after:c.result.split(/\s+/).length,
+      strategy:(c.model==='base'?'原模型':'微调版')+(c.change?'':c.reason?' · 已拦截':' · 未改'),
+      reason:c.reason?(why[c.reason]||'需复核')+'，已保留原文。':!c.change?'此模型保留了原句。':'仅改写当前句子。常规学术润色仍可单独使用。'
+    }));
+    showChoices({alternatives,reviewScience:true},'polish');
+    $('outTitle').textContent='Qwen3 8B · 单句对照';
+    const best=alternatives[1].change?1:0;
+    $('versions').children[best].click();
+    if(alternatives[best].change)$('compare').click();
+  }catch(e){
+    if(job!==current)return;
+    output.textContent=fail(e);output.classList.add('bad');
+    $('note').textContent='原文未改动。可点「学术润色」使用常规模式。';
+  }finally{if(job===current)$('trial-cancel').hidden=true;}
+};
 for (const key of ['scene','style','dialect','section']) $(key).onchange=()=>{updateScene();reset();};
 $('locks').oninput=reset;
 updateScene();
-$('clear').onclick=()=>{input.value='';reset();input.focus();};
+$('clear').onclick=()=>{accepted=undefined;input.value='';reset();input.focus();};
 $('copy').onclick=async()=>{
   try { await navigator.clipboard.writeText(selection?.result??output.textContent);$('copy').textContent='已复制'; }
   catch {
@@ -204,7 +261,8 @@ async function run(action) {
     if(job!==current)return;
     output.textContent=data.result||'没有发现需要修改的地方。';
     $('note').textContent=remoteId?'Windows 主机':action==='check'?(data.notes?.join(' · ')||'本机英文检查'):(routes[data.route]||'本机处理');
-    if (data.keep) $('note').textContent='建议保留原文';
+    if (action==='polish' && data.route==='local') $('note').textContent='基础润色';
+    if (data.keep) $('note').textContent=action==='polish'?'建议保留原句。想换个说法可点「改写」。':'建议保留原文';
     if(data.alternatives?.length)showChoices(data,action);
     $('copy').disabled=!data.result;
   } catch(e) {
@@ -224,18 +282,151 @@ async function receiveSelection() {
     const result=await call('mac/selection',{},null,{'X-Selection-Id':id});
     input.value=result.text;
     if(result.action){$('scene').value='academic';updateScene();}
+    if(result.action==='library'){
+      reset();
+      openLibrary(true);
+      return;
+    }
     void run(result.action||'translate');
   } catch(e){output.textContent=fail(e);}
 }
+const library=$('library'),query=$('library-query'),kind=$('library-kind'),chapter=$('library-section');
+const entries=$('library-entries'),notice=$('library-status');
+const sections=new Map(Array.from($('section').options,o=>[o.value,o.textContent]));
+sections.set('auto','全部章节');
+for(const [value,name] of sections)chapter.add(new Option(name,value));
+let lookup,searchPage,matching=false;
+
+function libraryCard(item) {
+  const card=document.createElement('article');
+  const add=(tag,text,parent=card)=>{
+    const node=document.createElement(tag);
+    node.textContent=text;
+    parent.append(node);
+    return node;
+  };
+  const term=item.kind==='term';
+  add('small',term?'术语  ·  '+item.group:'句式  ·  '+sections.get(item.group));
+  add('h3',item.heading);
+  add('strong',[item.zh,...(item.aliases??[])].join(' · '));
+  add('p',item.note);
+  const example=add('p','');
+  example.className='example';
+  for(const part of item.example.split(/(\[[^\]]+\])/g)){
+    if(part.startsWith('['))add('mark',part,example);
+    else example.append(part);
+  }
+  const row=add('div','');
+  row.className='buttons';
+  const action=(title,fn)=>{
+    const b=add('button',title,row);
+    b.className='link';
+    b.onclick=fn;
+  };
+  const copy=async text=>{
+    try{await navigator.clipboard.writeText(text);notice.textContent='已复制到剪贴板。';}
+    catch{notice.textContent='无法访问剪贴板，请选中文字手动复制。';}
+  };
+  if(term)action('复制术语',()=>copy(item.heading));
+  if(item.surface)action('保留原词',()=>{
+    const locks=$('locks');
+    const words=new Set(locks.value.split(/[,，;；]/).map(s=>s.trim()).filter(Boolean));
+    words.add(item.surface);
+    const value=[...words].join(', ');
+    if(words.size>12||value.length>locks.maxLength||item.surface.length>80){
+      notice.textContent='最多保留 12 个术语，每个不超过 80 个字符。';return;
+    }
+    if(!input.value.includes(item.surface)){notice.textContent='原文已更新，请重新匹配。';return;}
+    locks.value=value;
+    $('scene').value='academic';updateScene();reset();
+    notice.textContent='已加入学术润色的保留术语列表 · '+item.surface;
+  });
+  action(term?'复制例句':'复制句式',()=>copy(item.example));
+  return card;
+}
+
+async function loadLibrary(params,offset=0){
+  lookup?.abort();
+  const job=lookup=new AbortController();
+  matching=Object.hasOwn(params,'passage');
+  $('library-match').setAttribute('aria-pressed',String(matching));
+  entries.replaceChildren();
+  $('library-pages').hidden=true;
+  notice.textContent='正在查询本机词库…';
+  try{
+    if(remoteId)throw new Error('使用本机词库前，请断开远程连接。');
+    const data=await call('academic-corpus',{...params,offset,localOnly:true},job.signal);
+    if(job!==lookup)return;
+    $('library-counts').textContent='本机检索 · '+data.counts.terms+' 个术语 · '+data.counts.patterns+' 个句式 · 方括号内为待填写内容';
+    let results;
+    if(matching){
+      // Keep both terminology and writing suggestions visible above the fold.
+      results=[];
+      for(let i=0;i<Math.max(data.terms.length,data.patterns.length);i++){
+        if(data.terms[i])results.push(data.terms[i]);
+        if(data.patterns[i])results.push(data.patterns[i]);
+      }
+      notice.textContent=results.length?'原文匹配 · 展示 '+data.terms.length+' 个术语、'+data.patterns.length+' 个相关句式':'未匹配到术语，可用关键词搜索。';
+    }else{
+      searchPage={params,offset};
+      results=data.entries;
+      notice.textContent=data.total?'第 '+(offset+1)+'–'+(offset+results.length)+' 条，共 '+data.total+' 条':'没有找到匹配项，请尝试其他关键词或章节。';
+      $('library-pages').hidden=data.total<=12;
+      $('library-prev').disabled=!offset;
+      $('library-next').disabled=offset+results.length>=data.total;
+    }
+    entries.append(...results.map(libraryCard));
+    entries.scrollTop=0;
+  }catch(e){
+    if(job===lookup&&!job.signal.aborted)notice.textContent=fail(e);
+  }
+}
+function searchLibrary(){
+  return loadLibrary({query:query.value.trim(),kind:kind.value,section:chapter.value});
+}
+function matchLibrary(){
+  if(!input.value.trim()){
+    notice.textContent='请先关闭词库，在写作助手的原文框粘贴英文段落，再点击“从原文匹配”。';
+    return;
+  }
+  query.value='';
+  return loadLibrary({passage:input.value,section:chapter.value});
+}
+function openLibrary(fromSelection=false){
+  if(location.hash==='#library'){
+    history.replaceState(null,'','/');
+    $('scene').value='academic';updateScene();
+    void status();
+  }
+  chapter.value=academic()?$('section').value:'auto';
+  if(!library.open)library.showModal();
+  query.focus();
+  if(fromSelection===true)void matchLibrary();
+  else void searchLibrary();
+}
+$('library-search').onsubmit=event=>{event.preventDefault();void searchLibrary();};
+kind.onchange=searchLibrary;
+chapter.onchange=()=>matching?matchLibrary():searchLibrary();
+$('library-match').onclick=matchLibrary;
+for(const b of $('library-topics').children){
+  if(b.tagName==='BUTTON')b.onclick=()=>{query.value=b.textContent;void searchLibrary();};
+}
+$('library-prev').onclick=()=>loadLibrary(searchPage.params,searchPage.offset-12);
+$('library-next').onclick=()=>loadLibrary(searchPage.params,searchPage.offset+12);
+$('library-close').onclick=()=>library.close();
+library.onclose=()=>{lookup?.abort();entries.replaceChildren();};
+$('open-library').onclick=()=>openLibrary();
+
 function openWordSetup(){
   history.replaceState(null,'','/');
   $('word-setup').open=true;
   settings();
   $('word-setup').scrollIntoView({block:'start'});
 }
-window.addEventListener('hashchange',()=>location.hash==='#word'?openWordSetup():receiveSelection());
+window.addEventListener('hashchange',()=>location.hash==='#library'?openLibrary():location.hash==='#word'?openWordSetup():receiveSelection());
 window.addEventListener('focus',status);
 if(location.hash==='#word')openWordSetup();
+else if(location.hash==='#library')openLibrary();
 else if(location.hash==='#document')location.replace('/manuscript.html');
 else if(location.hash==='#setup'){history.replaceState(null,'','/');settings();}
 else {

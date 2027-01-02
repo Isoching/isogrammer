@@ -11,6 +11,7 @@ def collect():
       'Isogrammer Desktop.cmd','Isogrammer PDF.cmd','Isogrammer Remote.cmd',
       'browser/manifest.json','browser/*.js','data/academic-corpus.json',
       'data/research-articles.json','data/research-language.json',
+      'data/chemical-index.json','data/chemical-terms.json','data/chemical-patterns.json','data/chemical-dictionary.json',
       'desktop/*.cs','desktop/service.mjs','macos/*.mjs','macos/desk.js','macos/desk.html',
       'macos/desk.css','macos/Launcher.m','macos/*.h','macos/安装说明.txt','macos/网页版说明.txt',
       'public/*.css','public/*.html','public/*.js','public/assets/icon-*.png',

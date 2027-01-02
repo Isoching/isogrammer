@@ -66,6 +66,19 @@ test('the model and local draft can agree on a concise method without borrowing 
   assert.equal(result.issues[0].combined,true);
 });
 
+test('academic sentence review retains a safe style suggestion when the model finds no error',async()=>{
+  const text='The objective of this study was to determine the water flux at 25 °C [4].';
+  const better='This study aimed to determine the water flux at 25 °C [4].';
+  const result=await reviewSentenceBatch({text,mode:'academic',section:'abstract',provider:'Ollama',
+    preferences:{dialect:'en-GB',dictionary:[]},corpus:{termNames:['water flux']},
+    respond:async payload=>{
+      assert.equal(JSON.parse(payload.input).sentences[0].draftEdit,better);
+      return JSON.stringify({reviews:[{id:0,replacement:'',reason:''}]});
+    }});
+  assert.equal(result.issues[0].replacement,better);
+  assert.equal(result.issues[0].source,'Local');
+});
+
 test('word-level red marks locate the correct repeated sentence and anchor insertions',()=>{
   const first={original:grammar,replacement:result,start:0};
   const second={...first,start:grammar.length+1};

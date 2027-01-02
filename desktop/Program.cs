@@ -11,7 +11,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using System.Windows.Controls;
 using Forms=System.Windows.Forms;
-[assembly: AssemblyVersion("1.4.4.0")]
+[assembly: AssemblyVersion("1.4.7.0")]
 [assembly: AssemblyProduct("Isogrammer Desktop")]
 
 namespace Isogrammer {
@@ -37,7 +37,12 @@ namespace Isogrammer {
                     if(args[0]=="--extension"||args[0]=="--prepare-word"||args[0]=="--register-word")return WordSetup.Run(args[0]);
                 }
                 var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
-                if (args.Length==2 && (args[0]=="--self-test" || args[0]=="--local-test")) return RunTests(app,args[1],args[0]=="--local-test");
+                if (args.Length==2 && (args[0]=="--self-test" || args[0]=="--local-test")) {
+                    using(var service=new Portable()) {
+                        if(args[0]=="--local-test")service.Start();
+                        return RunTests(app,args[1],args[0]=="--local-test");
+                    }
+                }
                 bool first;
                 using (var mutex=new Mutex(true,"Local\\Isogrammer.Desktop.1",out first)) {
                     if (!first) { MessageBox.Show("Isogrammer 已在运行。请双击任务栏托盘中的紫色图标。","Isogrammer"); return 0; }
@@ -68,6 +73,7 @@ namespace Isogrammer {
             if(Portable.Bundled) {
                 menu.Items.Add("模型与 Word 设置",null,delegate { OpenDesk("/#setup"); });
                 menu.Items.Add("学术润色与版本对比",null,delegate { OpenDesk("/#academic"); });
+                menu.Items.Add("化工术语与句式库",null,delegate { OpenDesk("/#library"); });
                 menu.Items.Add("全文润色",null,delegate { OpenDesk("/#document"); });
                 menu.Items.Add("学术审阅与引用",null,delegate { OpenDesk("/index.html"); });
             }
@@ -103,6 +109,18 @@ namespace Isogrammer {
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr handle);
+        async void OpenLibrary() {
+            string original=input.Text;
+            try {
+                string suffix=String.IsNullOrWhiteSpace(original)?"/#library":await Local.LibraryLink(original);
+                if(original!=input.Text || !IsVisible)return;
+                Portable.Open(suffix);
+                if(target!=null || autoVisible)HidePanel();
+                else Hide();
+            } catch {
+                notice.Text="未能匹配原文。请从托盘打开化工术语与句式库。";
+            }
+        }
         void OpenPdf() {
             try {
                 Portable.Open("/pdf");
@@ -156,7 +174,7 @@ namespace Isogrammer {
         void ResetResult() {
             alternatives=null; versions.ItemsSource=null; versions.Visibility=Visibility.Collapsed;
             output.Clear(); copy.IsEnabled=false; replace.IsEnabled=false; accepted=false;
-            state.Text="中英互译  ·  仅在本机处理";
+            state.Text="粘贴英文查看基础建议，点「润色」优化整句";
         }
         void SelectVersion() {
             int index=versions.SelectedIndex;
@@ -266,6 +284,9 @@ namespace Isogrammer {
         }
 
         async void StartAction(string tool,bool automatic) {
+            await RunAction(tool,automatic);
+        }
+        async Task RunAction(string tool,bool automatic) {
             string text=input.Text;
             Cancel(); ResetResult();
             if (String.IsNullOrWhiteSpace(text)) { state.Text="请先选择或输入文字"; return; }
@@ -277,7 +298,8 @@ namespace Isogrammer {
             action=tool;
             var original=target;
             progress.Visibility=Visibility.Visible;
-            state.Text=tool=="check"?"正在检查英文拼写和语法…":"正在本机处理…";
+            state.Text=tool=="check"?"正在检查英文…":tool=="polish"?"正在润色句子…":"正在本机处理…";
+            Answer preview=null;
             try {
                 bool pdfSelection=original!=null && Target.PdfApp(original.AppName) && tool=="translate";
                 bool live=automatic && tool=="polish";
@@ -286,7 +308,25 @@ namespace Isogrammer {
                     live=live, context=useContext?new { before=original.Before,after=original.After }:null,
                     dialect=options.British?"en-GB":"en-US" };
                 Answer answer=null;
-                try { answer=await Local.Request("desktop",payload,controller.Token); }
+                bool panelCheck=automatic && original==null && tool=="check";
+                // Typing in the panel may use local rules, but never starts a model
+                // without opt-in. External applications keep their own permissions.
+                if(panelCheck || (!automatic && tool=="polish")) {
+                    preview=await Local.Request("desktop",new {action="polish",previewOnly=true,text=text,
+                        scene=payload.scene,style=payload.style,dialect=payload.dialect},controller.Token);
+                    if(ticket!=epoch)return;
+                    if(!String.IsNullOrWhiteSpace(preview.result)) {
+                        if(panelCheck) {
+                            answer=preview;
+                            action=tool="polish";
+                        } else {
+                            output.Text=preview.result;
+                            copy.IsEnabled=true;
+                            state.Text="基础润色已就绪，可复制 · 本机模型正在优化整句…";
+                        }
+                    } else preview=null;
+                }
+                try { if(answer==null)answer=await Local.Request("desktop",payload,controller.Token); }
                 catch(ModelUnavailable) { if(!live)throw; }
                 if(answer==null) {
                     controller.Token.ThrowIfCancellationRequested();
@@ -302,7 +342,8 @@ namespace Isogrammer {
                     if(!original.SameSnapshot(now) || Native.GetForegroundWindow()!=original.Window) { last=null; HidePanel(); return; }
                 }
                 if (String.IsNullOrWhiteSpace(answer.result) || answer.result==text) {
-                    state.Text=tool=="check"?"未发现明显的英文拼写或语法问题":"建议保留原文";
+                    state.Text=tool=="check"?"未发现明显错误 · 点「润色」可优化句式和措辞":
+                        tool=="polish"?"建议保留原句 · 想换个说法可点「改写」":"建议保留原文";
                     if (automatic && original!=null && original.IsLine) HidePanel();
                     return;
                 }
@@ -312,13 +353,16 @@ namespace Isogrammer {
                 replace.IsEnabled=target!=null && target.Writable && tool!="draft" && tool!="suggest";
                 replace.Content=target!=null && !Native.PlainEdit(target.Edit)?"粘贴替换":"替换选区";
                 replace.ToolTip="确认后仅替换原选区。粘贴替换会将结果放入剪贴板。";
-                var route=answer.route=="fast"?"快速模型":answer.route=="main"?"主模型":tool=="check" || live?"本地纠错":"离线词典";
+                var route=answer.route=="fast"?"快速模型":answer.route=="main"?"主模型":tool=="check"?"本地纠错":
+                    tool=="polish"?"基础润色":"离线词典";
                 state.Text=(live && tool=="check"?"AI 暂不可用 · ":"")+route+"  ·  "+(answer.notes!=null && answer.notes.Length>0?
                     String.Join("   ",answer.notes.Take(2)):"请核对结果后再使用");
+                if(panelCheck)state.Text+="  点「润色」可用本机模型优化整句。";
                 if(!automatic && (tool=="polish" || tool=="rewrite")) ShowVersions(answer);
             } catch (Exception error) {
                 if (ticket!=epoch) return;
                 state.Text=error is InvalidOperationException?error.Message:"无法完成请求，请检查本机服务后重试";
+                if(preview!=null && output.Text==preview.result)state.Text="已保留基础润色 · "+state.Text;
                 if (automatic && original!=null && original.IsLine) HidePanel();
             } finally {
                 if (ticket==epoch) { progress.Visibility=Visibility.Hidden; busy=false; cancel=null; }

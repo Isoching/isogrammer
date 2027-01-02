@@ -92,7 +92,10 @@ test('Mac academic writing and verification use 8B with both legacy and translat
   try {
     const academic={action:'polish',scene:'academic',text};
     assert.equal((await post('desktop',academic)).result,edited);
-    assert.equal((await post('desktop',{...academic,live:true})).result,edited);
+    const live=await post('desktop',{...academic,live:true});
+    assert.equal(live.result,edited);
+    assert.equal(live.route,'local');
+    assert.equal((await post('desktop',{...academic,live:true,text:'We measured the viscosity of the sample.'})).result,edited);
     assert.deepEqual((await post('passage-edit',{text,quick:true,mode:'academic'})).options,[edited]);
     assert.deepEqual(sent,Array(5).fill('qwen3:8b'));
   } finally { app.close(); }

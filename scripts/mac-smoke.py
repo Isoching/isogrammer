@@ -45,6 +45,17 @@ with TemporaryDirectory() as tmp:
         with urllib.request.urlopen(origin+'/index.html',timeout=5) as page:
             pane=page.read().decode()
             assert version in pane and 'word-apply' in pane and 'word-undo' in pane
+            assert 'chem-compare' in pane and 'trial-restore' in pane
+        with urllib.request.urlopen(origin+'/',timeout=5) as page:
+            desk=page.read().decode()
+            assert 'trial-run' in desk and 'trial-undo' in desk
+        assert 'adapter' in status['trial']['missing']
+        try:
+            api('chem-compare',{'text':'We examined the film.'})
+            raise AssertionError('A clean installation cannot have the optional trial')
+        except urllib.error.HTTPError as exc:
+            assert exc.code==503 and '试用权重' in json.load(exc)['error']
+        print('Compared entry points and verified fail-closed operation without private trial weights')
         with urllib.request.urlopen(origin+'/referee.js',timeout=5) as page:
             assert 'refereeNotes' in page.read().decode()
         print('Verified native launcher, local Node service, dictionary, live grammar and manuscript page')

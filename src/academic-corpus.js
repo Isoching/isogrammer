@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { chemicalTerms, chemicalPatterns, languageIndex } from './chemical-library.js';
 
 const seed = JSON.parse(readFileSync(new URL('../data/academic-corpus.json', import.meta.url), 'utf8'));
 const research = JSON.parse(readFileSync(new URL('../data/research-articles.json', import.meta.url), 'utf8'));
@@ -22,7 +23,6 @@ function buildResearchEntries() {
   }
   for (const { label, group, note, example } of language.terms) {
     const ids = idsFor([label]);
-    if (!ids.length) continue;
     if (terms.has(label)) {
       const [heading, originalGroup, originalNote, originalExample, originalIds] = terms.get(label);
       terms.set(label, [heading, originalGroup, originalNote, originalExample, [...new Set([...originalIds, ...ids])]]);
@@ -30,7 +30,16 @@ function buildResearchEntries() {
   }
   for (const { section, heading, terms: labels, example, note } of language.patterns) {
     const ids = idsFor(labels);
-    if (ids.length) patterns.push([section, heading, example, note, ids]);
+    patterns.push([section, heading, example, note, ids]);
+  }
+  // Project-authored guidance has no paper attribution. Paper metadata stays
+  // limited to the indexed studies, including when a label happens to match.
+  for (const {label,group,note,example} of chemicalTerms) {
+    if(terms.has(label))throw new Error('Duplicate technical term: '+label);
+    terms.set(label,[label,group,note,example,[]]);
+  }
+  for(const {section,heading,example,note} of chemicalPatterns) {
+    patterns.push([section,heading,example,note,[]]);
   }
   return { sources, records, terms, patterns };
 }
@@ -101,30 +110,30 @@ export function openAcademicCorpus(path = ':memory:') {
     WHERE entry_id = ? ORDER BY source.rowid
   `);
   const entries = db.prepare('SELECT * FROM entry ORDER BY rowid').all();
-  const byRow = entry => ({ kind: entry.kind, heading: entry.heading, group: entry.group_name, note: entry.note,
-    example: entry.example, sources: citations.all(entry.id) });
   const rules = db.prepare('SELECT * FROM edit_rule ORDER BY id').all().map(rule => ({ ...rule, sections: JSON.parse(rule.sections) }));
   const terms = entries.filter(entry => entry.kind === 'term');
   const patterns = entries.filter(entry => entry.kind === 'pattern');
+  const library = languageIndex(terms,patterns,language);
+  const byRow = entry => ({ kind: entry.kind, heading: entry.heading, group: entry.group_name, note: entry.note,
+    example: entry.example, ...library.details(entry), sources: citations.all(entry.id) });
 
   return {
     rules,
     termNames: terms.map(entry => entry.heading),
+    protectedTerms: library.protectedTerms,
+    recommend(text, section) {
+      const {hits,examples}=library.recommendations(text,section);
+      return { terms:hits.slice(0,16).map(({entry,surface})=>({...byRow(entry),surface})),
+        patterns:examples.slice(0,6).map(byRow) };
+    },
     counts: { terms: terms.length, patterns: patterns.length, rules: rules.length, sources: researchEntries.sources.size,
       papers: researchEntries.records.length, abstracts: researchEntries.records.filter(study => study.evidence !== 'title').length,
       journals: [...new Set(researchEntries.records.map(study => study.group))] },
     close: () => db.close(),
     find(query, section, kind, journal) {
-      const keys = query.toLowerCase().split(/\s+/).filter(Boolean);
-      return entries.filter(entry => (!kind || entry.kind === kind) && (!journal || (entry.kind === 'paper' && entry.group_name === journal)) &&
-        (!section || entry.kind !== 'pattern' || entry.group_name === section))
-        .filter(entry => {
-          const value = `${entry.heading} ${entry.group_name} ${entry.note} ${entry.example}`.toLowerCase();
-          return keys.every(key => value.includes(key));
-        }).sort((a, b) => {
-          const exact = entry => Number(entry.heading.toLowerCase() === query.toLowerCase());
-          return exact(b) - exact(a);
-        }).map(byRow);
+      const filtered=entries.filter(entry => (!kind || entry.kind === kind) && (!journal || (entry.kind === 'paper' && entry.group_name === journal)) &&
+        (!section || entry.kind !== 'pattern' || entry.group_name === section));
+      return library.search(filtered,query).map(byRow);
     },
     relatedPapers(text) {
       const matched = matchedTerms(text);
@@ -138,8 +147,9 @@ export function openAcademicCorpus(path = ':memory:') {
     },
     context(matchesTerm, section, text) {
       const discovered = matchedTerms(text);
-      const relevantTerms = terms.filter(entry => discovered.has(entry.heading) || matchesTerm(entry.heading, text)).slice(0, 16);
-      const relevantPatterns = patterns.filter(entry => section === 'unknown' || entry.group_name === section).slice(0, 8);
+      const direct=library.recommendations(text,section).hits.map(hit=>hit.entry);
+      const relevantTerms = [...new Set([...direct,...terms.filter(entry => discovered.has(entry.heading) || matchesTerm(entry.heading,text))])].slice(0,16);
+      const relevantPatterns = library.rankPatterns(section,new Set(relevantTerms.map(entry=>entry.heading))).slice(0,8);
       return [...relevantTerms, ...relevantPatterns].map(entry => ({ termOrIntent: entry.heading,
         guidance: entry.note, example: entry.example, section: entry.group_name }));
     }

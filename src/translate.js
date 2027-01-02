@@ -42,7 +42,7 @@ const distinctions = [
   [/\babsor(?:b(?:s|ed|ing)?|ption|bents?)\b/i, /吸收|吸水率/],
   [/\b(?:super)?hydrophob(?:ic|icity|ically)\b/i, /疏水|憎水/],
   [/\b(?:super)?hydrophil(?:ic|icity|ically)\b/i, /[亲親]水/],
-  [/\bpermeances?\b/i, /[渗滲]透(?:[系係][数數]|度)/],
+  [/\bpermeances?\b/i, /[渗滲]透(?:[系係][数數]|[导導]?度)/],
   [/\bpermeabilit(?:y|ies)\b/i, /[渗滲]透(?:率|性)/],
   [/\bflux(?:es)?\b/i, /通量/]
 ];

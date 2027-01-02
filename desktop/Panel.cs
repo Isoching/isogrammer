@@ -111,6 +111,12 @@ namespace Isogrammer {
             pdf.Margin=new Thickness(0,0,6,0);
             pdf.ToolTip="打开本机 PDF 划词翻译，可框选扫描件";
             DockPanel.SetDock(pdf,Dock.Right); head.Children.Add(pdf);
+            if(Portable.Bundled) {
+                var library = Btn("词库",false,OpenLibrary);
+                library.Margin=new Thickness(0,0,6,0);
+                library.ToolTip="在本机匹配原文里的化工术语与句式";
+                DockPanel.SetDock(library,Dock.Right); head.Children.Add(library);
+            }
             var brand = new StackPanel();
             brand.Children.Add(Label("Isogrammer",18,Ink,true));
             brand.Children.Add(Label("DESKTOP     /     本机助手",10,Purple,true));
@@ -124,7 +130,7 @@ namespace Isogrammer {
             Add(editor,source,12);
             Add(editor,input,6);
             var labels = new[] { "翻译", "润色", "纠错", "续写", "起草", "改写" };
-            Add(editor,Row(tools.Select((t,i) => Btn(labels[i], i==0, () => StartAction(t,false))).ToArray()),10);
+            Add(editor,Row(tools.Select((t,i) => Btn(labels[i], t=="polish", () => StartAction(t,false))).ToArray()),10);
             Add(editor,progress,7);
             Add(editor,versions,4);
             versions.ToolTip="比较改写版本。切换版本不会更改原文。";
@@ -187,7 +193,7 @@ namespace Isogrammer {
         readonly CheckBox learn = new CheckBox { Content="根据已采用的润色风格排序（仅保存次数）" };
         readonly CheckBox british = new CheckBox { Content="使用英式英语" };
         readonly CheckBox context = new CheckBox { Content="润色和改写时附带同段前后文（前后各至多 160 字）" };
-        readonly CheckBox panelPolish = new CheckBox { Content="在本助手输入框内实时润色英文" };
+        readonly CheckBox panelPolish = new CheckBox { Content="在本助手输入框内自动调用本机模型润色英文" };
         readonly TextBox extraApps = new TextBox { Height=27, VerticalContentAlignment=VerticalAlignment.Center, MaxLength=450 };
         readonly ComboBox extraPolicy = PolicyPicker(false);
         readonly List<ComboBox> policy = new List<ComboBox>();

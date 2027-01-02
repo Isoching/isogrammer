@@ -4,6 +4,7 @@ import british from 'dictionary-en-gb';
 import { isActionableReview, localReview, matchCase, words } from '../public/analysis.js';
 import { RequestError, upstream } from './errors.js';
 import { isUnitSymbol, unitsPreserved } from './scientific-units.js';
+import { scientificSpellingMask } from './chemical-dictionary.js';
 
 const dictionaries = { 'en-US': nspell(american), 'en-GB': nspell(british) };
 
@@ -34,14 +35,17 @@ export async function reviewText(text, preferences, languageToolUrl, limit = 150
   const urls = [...text.matchAll(/(?:https?:\/\/|www\.)[^\s<>]+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi)];
   let urlIndex = 0;
 
-  for (const token of words(text)) {
+  const tokens = words(text);
+  const protectedSpelling = scientificSpellingMask(text,tokens);
+  for (const token of tokens) {
     if (issues.length >= limit) break;
     while (urls[urlIndex] && urls[urlIndex].index + urls[urlIndex][0].length <= token.index) urlIndex++;
     if (urls[urlIndex] && urls[urlIndex].index <= token.index) continue;
     const word = token.text.replaceAll('’', "'");
     const lower = word.toLowerCase();
     if (!/^[a-z][a-z'-]{2,34}$/i.test(word) || !/[a-z]/.test(word) || /[A-Z]/.test(word.slice(1)) ||
-        isUnitSymbol(word) || accepted.has(lower) || localSpellingOffsets.has(token.index) || spell.correct(word) || spell.correct(lower)) continue;
+        isUnitSymbol(word) || accepted.has(lower) || protectedSpelling(token.index,token.text.length) ||
+        localSpellingOffsets.has(token.index) || spell.correct(word) || spell.correct(lower)) continue;
     if (!spellingCache.has(lower)) spellingCache.set(lower, spell.suggest(lower).slice(0, 4));
     const options = spellingCache.get(lower).map(value => matchCase(word, value));
     if (!options.length) continue;
@@ -79,7 +83,8 @@ export async function reviewText(text, preferences, languageToolUrl, limit = 150
   const seen = new Set();
   return { notice, issues: issues.sort((a, b) => a.start - b.start).filter(issue => {
     if (!isActionableReview(issue)) return false;
-    if (issue.category === 'Spelling' && accepted.has(issue.original.toLowerCase())) return false;
+    if (issue.category === 'Spelling' && (accepted.has(issue.original.toLowerCase()) ||
+        protectedSpelling(issue.start,issue.original.length))) return false;
     const key = JSON.stringify([issue.start, issue.original, issue.replacement]);
     if (seen.has(key)) return false;
     seen.add(key);

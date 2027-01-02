@@ -1035,8 +1035,15 @@ async function searchCorpus(offset) {
   result.replaceChildren();
   if (!entries.length) result.append(el('p', 'empty', label('No entries matched these words.', '没有找到与这些词匹配的条目。')));
   for (const entry of entries) {
-    const card = resultCard(entry.heading, entry.note);
+    const heading = entry.zh ? label(entry.heading, entry.heading + ' · ' + entry.zh) : entry.heading;
+    const card = resultCard(heading, entry.note);
+    if (entry.aliases?.length) card.append(el('p', 'hint', entry.aliases.join(' · ')));
     card.append(el('p', 'hint', entry.example));
+    if (entry.kind !== 'paper') {
+      if (!entry.sources.length) card.append(el('p', 'hint', label('Isogrammer example', 'Isogrammer 原创示例')));
+      card.append(button(label('Copy example', '复制示例'), 'secondary', event => run(event.currentTarget,
+        () => copyText(entry.example), label('Copying…', '正在复制…'))));
+    }
     for (const source of entry.sources) {
       const link = safeLink(`https://doi.org/${source.doi}`, `${source.journal} · ${source.citation}`);
       if (link) {
@@ -1358,9 +1365,40 @@ try {
     setCopy($('live-review').parentElement.querySelector('span'),label('Live review on Windows','实时全文校对（发往 Windows）'));
   }
   applyCapabilities();
+  // Only the latest explicit trial edit is reversible. Never persist the source or undo across a changed document.
+  const restoreTrial = $('trial-restore');
+  let trialEdit;
+  const writeTrial = async (snapshot, edit) => {
+    const track = $('tracked-edits').checked;
+    if (documentHost.replaceReview) await documentHost.replaceReview(snapshot,[edit],{track});
+    else await documentHost.replace(snapshot,edit,edit.replacement);
+    lastLiveText = undefined; previewChanged = true;
+  };
+  restoreTrial.onclick = () => run(restoreTrial,async () => {
+    if (!trialEdit || pendingEdits) return;
+    pendingEdits++;
+    try {
+      const fresh = await documentHost.read('document');
+      if (fresh.text !== trialEdit.after) throw uiError('Document changed. Undo cancelled.', '正文已变化，未还原。');
+      await writeTrial(fresh,trialEdit.inverse[0]);
+      trialEdit = undefined; restoreTrial.hidden = true;
+      message(label('Original restored.','已还原对照修改前的文本。'));
+    } finally { pendingEdits--; void liveReview(); }
+  },label('Restoring…','正在还原…'));
   selectionTools = initSelectionTools({ documentHost, capabilities, getProfile: () => profile, onBusyChange: prioritizePassage, apply: async (snapshot, issue, replacement, mode) => {
     pendingEdits++;
     try {
+      if(mode==='chem-compare'){
+        const start = snapshot.offset ?? snapshot.base;
+        if(snapshot.scope!=='selection'||!Number.isSafeInteger(start))throw uiError('Select a sentence in the main body or use Copy.', '请选中正文单句，或使用复制。');
+        const body = await documentHost.read('document');
+        const edit = {start:start+issue.start,original:issue.original,replacement};
+        const plan = reviewPlan(body.text,[edit]);
+        await writeTrial(body,edit);
+        trialEdit=plan;
+        restoreTrial.hidden=false;
+        return true;
+      }
       await documentHost.replace(snapshot, issue, replacement, { track: $('tracked-edits').checked });
       return await record(mode === 'zh-en' || mode === 'en-zh' ? 'Translation' : 'AI rewrite', replacement);
     } finally {

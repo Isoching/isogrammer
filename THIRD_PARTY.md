@@ -1,6 +1,8 @@
 # Third-party software and content
 
-The packages include unmodified dependencies and data under their own terms. Consult the adjacent notices, package metadata and source files.
+The packages include dependencies and data under their own terms. Consult the adjacent notices, package metadata and source files.
+
+- The spelling dictionary in data/chemical-dictionary.json contains a filtered, normalized selection of chemical names, synonyms and formula compositions derived from [ChEBI release 258, EMBL-EBI](https://www.ebi.ac.uk/chebi/downloads), and unit symbols derived from [QUDT.org release 3.5.5, QUDT](https://qudt.org/doc/DOC_VOCAB-UNITS.html). Both data sources are credited under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), also included in licenses/CC-BY-4.0.txt. Isogrammer selected, normalized and deduplicated these entries with scripts/build-chemical-dictionary.py. The export omits UCUM fields and the original data snapshots.
 
 - Node.js 24.24.0 includes the notices in the runtime LICENSE file. The Apple silicon release includes the arm64 runtime only.
 - nspell and is-buffer are MIT licensed. English dictionary packages contain dictionary-specific notices and source information in their readmes.

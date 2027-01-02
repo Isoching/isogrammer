@@ -69,7 +69,7 @@ namespace Isogrammer {
                 panel.state.Text=="改写动词" && !panel.replace.IsEnabled,"version preview without replacement");
             panel.ResetResult();
             Assert(panel.versions.Visibility==Visibility.Collapsed && panel.output.Text=="","clear versions");
-            panel.Hide();
+            if(!online)panel.Hide();
             using (var form=new Forms.Form())
             using (var field=new Forms.TextBox())
             using (var secret=new Forms.TextBox()) {
@@ -114,12 +114,27 @@ namespace Isogrammer {
                         Assert(changed!=null && !caret.SameSnapshot(changed),"discard stale live result");
                         if (online) {
                             var response=await Local.Request("desktop",new { action="translate",scene="academic",text="adsorption" }, System.Threading.CancellationToken.None);
-                            Assert(response.result=="吸附" && response.route=="local","desktop HTTPS dictionary");
+                            Assert(response.result=="吸附" && response.route=="local","desktop dictionary");
                             var checkedText=await Local.Request("desktop",new { action="check",text="We was ready." },System.Threading.CancellationToken.None);
-                            Assert(checkedText.result=="We were ready.","desktop HTTPS proofread");
+                            Assert(checkedText.result=="We were ready.","desktop proofread");
+                            panel.scene.SelectedIndex=5;
+                            panel.input.Text="We carried out an investigation of the effect of temperature on water permeability.";
+                            await panel.RunAction("check",true);
+                            Assert(panel.output.Text=="We investigated the effect of temperature on water permeability." &&
+                                panel.copy.IsEnabled && !panel.replace.IsEnabled && panel.state.Text.Contains("基础润色"),"style preview in the panel");
+                            panel.UpdateLayout();
+                            var preview=new RenderTargetBitmap((int)panel.ActualWidth,(int)panel.ActualHeight,96,96,PixelFormats.Pbgra32);
+                            preview.Render(panel);
+                            var screenshot=new PngBitmapEncoder();
+                            screenshot.Frames.Add(BitmapFrame.Create(preview));
+                            using(var stream=File.Create(log+".polish.png"))screenshot.Save(stream);
+                            await panel.RunAction("polish",true);
+                            Assert(panel.output.Text=="We investigated the effect of temperature on water permeability.","live polish without a spelling error");
+                            await panel.RunAction("check",false);
+                            Assert(panel.output.Text=="" && !panel.copy.IsEnabled && panel.state.Text.Contains("润色"),"separate proofreading action");
                         }
                         File.WriteAllText(log,"PASS profiles, preferences, sensitive fields, rendering, version preview, selection, stale selection, replacement, undo, live debounce, context bounds, caret sentence, stale live result");
-                        if (online) File.AppendAllText(log,", local HTTPS translation and proofreading");
+                        if (online) File.AppendAllText(log,", local translation, proofreading, style preview and live polishing");
                         app.Shutdown(0);
                     } catch(Exception e) { File.WriteAllText(log,e.ToString()); app.Shutdown(1); }
                 }));

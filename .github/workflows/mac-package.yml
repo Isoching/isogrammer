@@ -37,7 +37,7 @@ jobs:
           python scripts/mac-native.py
           npm ci --ignore-scripts --omit=dev --no-audit --no-fund
           python -m pip install Pillow
-          node --test test/mac.test.js test/native-live.test.js test/annotations.test.js test/referee.test.js test/word-review.test.js
+          node --test test/chem-compare.test.js test/mac.test.js test/native-live.test.js test/annotations.test.js test/referee.test.js test/word-review.test.js
           python scripts/build-mac.py --apple-silicon
           python scripts/build-mac.py --console
       - name: Check signature, launch the packaged app and exercise offline features
